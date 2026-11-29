@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import AptitudeTest from "./aptitudeTest.jsx";
 import CodeEditor from "../sandbox.jsx";
 import { LANGUAGES } from "../../languages.js";
@@ -11,20 +11,23 @@ function formatTime(ms) {
   return `${String(m).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
-// Outer shell: gets the session from the join page (router state), or, after a
-// refresh, joins again with the token in the URL, which resumes the same attempt.
+// Outer shell: always joins with the token in the URL. The server resumes the same attempt, so this is
+// safe to repeat. Router state is deliberately NOT used: the browser keeps it across a refresh, which
+// would show stale answers/Helper state and a wrong countdown.
 export default function AssessmentTest() {
   const { token } = useParams();
-  const location = useLocation();
-  const [session, setSession] = useState(location.state ?? null);
+  const [session, setSession] = useState(null);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    if (session) return;
+    let ignore = false;
     api("/attempts/join", { method: "POST", body: { token } })
-      .then(setSession)
-      .catch((err) => setLoadError(err.message));
-  }, [session, token]);
+      .then((data) => !ignore && setSession(data))
+      .catch((err) => !ignore && setLoadError(err.message));
+    return () => {
+      ignore = true;
+    };
+  }, [token]);
 
   if (loadError) {
     return (
@@ -47,7 +50,7 @@ const MAX_ANSWER_CHARS = 4000;
 const MAX_QUESTION_CHARS = 500;
 // SDE answers are submitted as a fenced code block, so leave room for the fences and language name.
 const MAX_CODE_CHARS = MAX_ANSWER_CHARS - 20;
-// SDE drafts survive a refresh (sessionStorage can be unavailable, so every access is guarded).
+// Drafts (code or written answers) survive a refresh (sessionStorage can be unavailable, so every access is guarded).
 const draftKey = (attemptId, stage) => `idolhire:draft:${attemptId}:${stage}`;
 const langKey = (attemptId) => `idolhire:lang:${attemptId}`;
 function readSaved(key, fallback) {
@@ -74,7 +77,7 @@ function Test({ session, isSDE }) {
   const [locked, setLocked] = useState(helper.locked); // Helper locked for the current stage?
   const [messages, setMessages] = useState(helper.messages); // Helper chat for the current stage
   const [question, setQuestion] = useState("");
-  const [draft, setDraft] = useState(() => (isSDE ? readSaved(draftKey(attempt.id, savedAnswers.length), "") : ""));
+  const [draft, setDraft] = useState(() => readSaved(draftKey(attempt.id, savedAnswers.length), ""));
   const [language, setLanguage] = useState(() => readSaved(langKey(attempt.id), "javascript"));
   const [output, setOutput] = useState("");
   const [outputFailed, setOutputFailed] = useState(false);
@@ -127,9 +130,13 @@ function Test({ session, isSDE }) {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [remaining, finish]);
+  // Every stage answered: hand in automatically instead of waiting for a click.
   useEffect(() => {
-    if (isSDE) writeSaved(draftKey(attempt.id, current), draft);
-  }, [isSDE, attempt.id, current, draft]);
+    if (finalizing) finish();
+  }, [finalizing, finish]);
+  useEffect(() => {
+    writeSaved(draftKey(attempt.id, current), draft);
+  }, [attempt.id, current, draft]);
   useEffect(() => {
     if (isSDE) writeSaved(langKey(attempt.id), language);
   }, [isSDE, attempt.id, language]);

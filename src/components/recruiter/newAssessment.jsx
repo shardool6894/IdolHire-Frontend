@@ -136,6 +136,8 @@ export default function NewAssessment(){
                 <input
                   className={inputClass}
                   min="1"
+                  max="480"
+                  step="1"
                   required
                   type="number"
                   value={duration}

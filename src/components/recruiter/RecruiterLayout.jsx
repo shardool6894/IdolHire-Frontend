@@ -9,11 +9,15 @@ export default function RecruiterLayout() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
+  const [serverError, setServerError] = useState("");
 
   useEffect(() => {
     api("/auth/me")
       .then((data) => data.user.role === "recruiter" && setUser(data.user))
-      .catch(() => {})
+      .catch((err) => {
+        // 401 = not logged in (go to login). Anything else is the server/network being down.
+        if (err.status !== 401) setServerError("Can't reach the server. Check your connection and refresh.");
+      })
       .finally(() => setChecking(false));
   }, []);
 
@@ -26,6 +30,7 @@ export default function RecruiterLayout() {
   if (checking) {
     return <p className="p-8 text-sm text-ink-light">Loading...</p>;
   }
+  if (serverError) return <p className="p-8 text-sm font-semibold text-red">{serverError}</p>;
   if (!user) return <Navigate to="/recruiter/auth" replace />;
 
   return <Outlet context={{ user, onLogout }} />;

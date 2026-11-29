@@ -1,28 +1,14 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
+import { api } from "../../api.js";
 
 const ROLE = "candidate";
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
-
 // Quick client-side check for fast feedback; the backend validates again.
 const EMAIL_RE = /^[^\s@]+@([a-z0-9-]+\.)+[a-z]{2,}$/i;
 
 const inputClass =
   "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
-
-// credentials: "include" is what lets the browser store/send the httpOnly auth cookie.
-async function api(path, body, method = "POST") {
-  const res = await fetch(`${API}${path}`, {
-    method,
-    credentials: "include",
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
-  return data;
-}
 
 export default function CandidateLoginPage() {
   const navigate = useNavigate();
@@ -35,7 +21,7 @@ export default function CandidateLoginPage() {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    api("/auth/me", null, "GET")
+    api("/auth/me")
       .then((data) => data.user.role === ROLE && setUser(data.user))
       .catch(() => {})
       .finally(() => setChecking(false));
@@ -59,7 +45,7 @@ export default function CandidateLoginPage() {
     setLoading(true);
     try {
       const path = mode === "login" ? "/auth/login" : "/auth/register";
-      const data = await api(path, { email, password, role: ROLE });
+      const data = await api(path, { method: "POST", body: { email, password, role: ROLE } });
       onAuthenticated(data.user);
     } catch (err) {
       setError(err.message);
@@ -71,7 +57,7 @@ export default function CandidateLoginPage() {
   async function handleGoogle(response) {
     setError(null);
     try {
-      const data = await api("/auth/google", { credential: response.credential, role: ROLE });
+      const data = await api("/auth/google", { method: "POST", body: { credential: response.credential, role: ROLE } });
       onAuthenticated(data.user);
     } catch (err) {
       setError(err.message);

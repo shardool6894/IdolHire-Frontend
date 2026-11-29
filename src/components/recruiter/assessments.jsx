@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useOutletContext, Link } from "react-router-dom";
 import { api } from "../../api.js";
+import CandidateSearch from "./CandidateSearch.jsx";
+import CandidateProfileModal from "./CandidateProfileModal.jsx";
 
 export default function AssessmentsUI() {
   const { user, onLogout } = useOutletContext();
@@ -9,6 +11,9 @@ export default function AssessmentsUI() {
   const [assessments, setAssessments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // The candidate whose profile panel is open (picked from the search box).
+  const [candidateId, setCandidateId] = useState(null);
+  const closeCandidate = useCallback(() => setCandidateId(null), []);
 
   useEffect(() => {
     api("/assessments")
@@ -16,6 +21,18 @@ export default function AssessmentsUI() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  // Closing stops new candidates joining with the token; attempts already running continue.
+  async function toggleStatus(assessment) {
+    const next = assessment.status === "OPEN" ? "CLOSED" : "OPEN";
+    setError("");
+    try {
+      const data = await api(`/assessments/${assessment.id}`, { method: "PATCH", body: { status: next } });
+      setAssessments((list) => list.map((a) => (a.id === assessment.id ? data.assessment : a)));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   async function copyToken(token) {
     try {
@@ -60,14 +77,18 @@ export default function AssessmentsUI() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 py-10">
+        <div className="flex flex-wrap items-center gap-4 py-10">
           <h1 className="font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">Assessments</h1>
-          <Link to = "/recruiter/assessments/new"><button
-            type="button"
-            className="button-brutal border-2 border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink"
+          {/* On phones the search drops to its own full-width row below the title and button. */}
+          <div className="order-last w-full sm:order-none sm:min-w-[16rem] sm:flex-1 sm:w-auto">
+            <CandidateSearch onSelect={setCandidateId} />
+          </div>
+          <Link
+            to="/recruiter/assessments/new"
+            className="button-brutal inline-block border-2 border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink"
           >
             New Assessment
-          </button></Link>
+          </Link>
         </div>
 
         {loading && <p className="text-sm text-ink-light">Loading...</p>}
@@ -80,11 +101,20 @@ export default function AssessmentsUI() {
           {assessments.map((assessment) => (
             <article key={assessment.id} className="border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
               <div className="mb-6 flex items-start justify-between">
-                <span className="font-mono text-sm font-medium">{assessment.durationMinutes} min</span>
-                <span className="border-2 border-blue px-4 py-1 text-sm font-bold tracking-wide text-blue">
+                <span className="font-mono text-sm font-medium">
+                  {assessment.typeOfInterview} &middot; {assessment.durationMinutes} min
+                </span>
+                <span
+                  className={`border-2 px-4 py-1 text-sm font-bold tracking-wide ${
+                    assessment.status === "OPEN" ? "border-blue text-blue" : "border-ink/40 text-ink-light"
+                  }`}
+                >
                   {assessment.status}
                 </span>
               </div>
+              {assessment.questionSequence?.name && (
+                <p className="-mt-3 mb-6 text-sm text-ink-light">{assessment.questionSequence.name}</p>
+              )}
 
               <div className="mb-8 flex flex-wrap items-center gap-4">
                 <div className="flex items-center gap-3 border-2 border-ink bg-cream-dark px-3 py-1 font-mono text-sm">
@@ -96,17 +126,28 @@ export default function AssessmentsUI() {
                 <span className="font-mono text-sm text-ink-light">created {new Date(assessment.createdAt).toLocaleDateString()}</span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => navigate(`/recruiter/assessments/${assessment.id}`)}
-                className="button-brutal border-[3px] border-ink bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
-              >
-                View Results
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/recruiter/assessments/${assessment.id}`)}
+                  className="button-brutal border-[3px] border-ink bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+                >
+                  View Results
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleStatus(assessment)}
+                  className="button-brutal border-2 border-ink/40 bg-cream-light px-4 py-3 text-xs font-bold uppercase tracking-wide text-ink-light hover:border-ink hover:text-ink"
+                >
+                  {assessment.status === "OPEN" ? "Close to new candidates" : "Reopen"}
+                </button>
+              </div>
             </article>
           ))}
         </div>
       </div>
+
+      {candidateId && <CandidateProfileModal candidateId={candidateId} onClose={closeCandidate} />}
     </div>
   );
 }

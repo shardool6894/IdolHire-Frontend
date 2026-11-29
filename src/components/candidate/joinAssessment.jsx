@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api.js";
+import ProfileSection from "./ProfileSection.jsx";
+import CandidateInbox from "./CandidateInbox.jsx";
 
 const inputClass =
   "w-full border-2 border-ink bg-cream-light px-3 py-2 font-mono text-sm uppercase text-ink outline-none transition-colors placeholder:normal-case placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
@@ -18,8 +20,9 @@ export default function JoinAssessment() {
     try {
       const clean = token.trim().toUpperCase();
       // Starts the attempt (and the timer) on the server, or resumes one already in progress.
-      const session = await api("/attempts/join", { method: "POST", body: { token: clean } });
-      navigate(`/candidate/test/${encodeURIComponent(clean)}`, { state: session });
+      // The test page joins again by itself; this call only validates the token and surfaces errors here.
+      await api("/attempts/join", { method: "POST", body: { token: clean } });
+      navigate(`/candidate/test/${encodeURIComponent(clean)}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -28,7 +31,7 @@ export default function JoinAssessment() {
   }
 
   return (
-    <div className="mt-8">
+    <div className="mt-8 space-y-10 pb-12">
       <div className="mx-auto max-w-md space-y-5 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
         <div className="space-y-2">
           <h1 className="font-display text-2xl uppercase tracking-tight text-ink">Join an assessment</h1>
@@ -61,6 +64,10 @@ export default function JoinAssessment() {
           </button>
         </form>
       </div>
+
+      <CandidateInbox />
+
+      <ProfileSection />
     </div>
   );
 }
