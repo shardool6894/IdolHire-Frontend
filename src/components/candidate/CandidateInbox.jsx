@@ -27,6 +27,7 @@ export default function CandidateInbox() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch
     load();
     const timer = window.setInterval(() => {
       if (!document.hidden) load();

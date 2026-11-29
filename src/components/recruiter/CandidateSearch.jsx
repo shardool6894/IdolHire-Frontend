@@ -34,8 +34,10 @@ export default function CandidateSearch({ onSelect }) {
   useEffect(() => {
     const requestId = ++latestRequest.current;
     if (trimmed.length < 2) {
+      /* eslint-disable react-hooks/set-state-in-effect -- clear stale results for short queries */
       setResults([]);
       setStatus("idle");
+      /* eslint-enable react-hooks/set-state-in-effect */
       return undefined;
     }
     setStatus("loading");

@@ -20,8 +20,6 @@ export default function AssessmentTest() {
   const [session, setSession] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [sessionLost, setSessionLost] = useState(false);
-  const [finished, setFinished] = useState(false); // test submitted: stop proctoring
-  const onFinished = useCallback(() => setFinished(true), []);
   const onSessionLost = useCallback(() => setSessionLost(true), []);
 
   useEffect(() => {
@@ -115,7 +113,7 @@ function writeSaved(key, value) {
     /* storage unavailable: the draft just won't survive a refresh */
   }
 }
-function Test({ session, isSDE, onFinished }) {
+function Test({ session, isSDE }) {
   const { attempt, questions, answers: savedAnswers, helper, now, format } = session;
   const total = questions.length;
   const noAiCount = format?.noAi ?? 0; // Q1..noAiCount have the Helper locked off; the rest have it on
@@ -136,9 +134,6 @@ function Test({ session, isSDE, onFinished }) {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [results, setResults] = useState(null); // scores and feedback, once the test is submitted
-  useEffect(() => {
-    if (done) onFinished?.();
-  }, [done, onFinished]);
 
   const finalizing = !done && current >= total;
   const answering = !done && !finalizing;
@@ -188,6 +183,7 @@ function Test({ session, isSDE, onFinished }) {
   }, [remaining, finish]);
   // Every stage answered: hand in automatically instead of waiting for a click.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- submit once every stage is answered
     if (finalizing) finish();
   }, [finalizing, finish]);
   useEffect(() => {
@@ -257,6 +253,27 @@ function Test({ session, isSDE, onFinished }) {
       await api(`/attempts/${attempt.id}/answers`, { method: "POST", body: { questionIndex: current, answer: text } });
       setAnswers((a) => [...a, text]);
       // Fresh Helper and draft for the next stage.
+      setLocked(false);
+      setMessages([]);
+      setQuestion("");
+      setDraft("");
+      setOutput("");
+      setOutputFailed(false);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Skipping is final, like an answer: the stage is scored 0 without any AI call and the next one opens.
+  async function skipQuestion() {
+    if (busy || !window.confirm("Skip this question? You can't come back to it.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/attempts/${attempt.id}/skip`, { method: "POST", body: { questionIndex: current } });
+      setAnswers((a) => [...a, ""]);
       setLocked(false);
       setMessages([]);
       setQuestion("");
@@ -396,6 +413,14 @@ function Test({ session, isSDE, onFinished }) {
                   {aiAllowed ? "AI help enabled" : "No AI help"}
                 </span>
               )}
+              <button
+                type="button"
+                onClick={skipQuestion}
+                disabled={busy}
+                className="ml-auto border-2 border-ink bg-cream-light px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-ink hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Skip this question
+              </button>
             </div>
             {format && (
               <p className="font-mono text-xs uppercase tracking-widest text-ink-light">

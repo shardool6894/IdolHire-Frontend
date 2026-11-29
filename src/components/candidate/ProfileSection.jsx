@@ -36,6 +36,13 @@ const emptyProfile = {
 };
 
 // Make sure whatever the server returns has every field and a stable key per list item.
+// Copy of a row without its local-only id.
+function withoutId(row) {
+  const copy = { ...row };
+  delete copy.id;
+  return copy;
+}
+
 function normalize(data) {
   const d = data || {};
   return {
@@ -247,10 +254,10 @@ export default function ProfileSection() {
         skills: profile.skills,
         experience: profile.experience
           .filter((x) => x.title.trim() || x.company.trim())
-          .map(({ id, ...rest }) => rest),
+          .map(withoutId),
         education: profile.education
           .filter((x) => x.degree.trim() || x.school.trim())
-          .map(({ id, ...rest }) => rest),
+          .map(withoutId),
         links: profile.links,
       };
       await api("/candidates/me/profile", { method: "PUT", body });

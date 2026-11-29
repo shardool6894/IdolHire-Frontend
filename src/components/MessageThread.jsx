@@ -71,8 +71,10 @@ export default function MessageThread({ path, viewer, canAttachCode = false, emp
 
   // Load now, then keep checking while the tab is visible so replies and meeting codes show up on their own.
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- reset when the thread path changes */
     setLoading(true);
     setMessages([]);
+    /* eslint-enable react-hooks/set-state-in-effect */
     load();
     const timer = window.setInterval(() => {
       if (!document.hidden) load();
