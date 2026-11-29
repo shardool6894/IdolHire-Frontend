@@ -131,6 +131,11 @@ function ResultRow({ assessmentId, row }) {
         <span className="font-mono text-sm">{row.score == null ? "\u2014" : `${row.score}/${row.maxScore}`}</span>
         <span className="text-sm font-bold uppercase tracking-wide text-blue">
           {STATUS_LABELS[row.status] ?? row.status}
+          {row.flagCount > 0 && (
+            <span className="ml-2 border-2 border-red px-1.5 py-0.5 font-mono text-xs text-red" title="Proctoring flags">
+              {row.flagCount} flag{row.flagCount > 1 ? "s" : ""}
+            </span>
+          )}
         </span>
         <button
           type="button"
@@ -161,6 +166,23 @@ function ResultRow({ assessmentId, row }) {
                   </p>
                 </div>
               ))}
+            </div>
+          )}
+          {detail?.proctorEvents?.length > 0 && (
+            <div className="space-y-2 border-2 border-red bg-cream-light px-4 py-3 text-sm">
+              <p className="font-mono text-xs font-bold uppercase tracking-widest text-red">
+                Proctoring flags ({detail.proctorEvents.length})
+              </p>
+              <ul className="max-h-56 space-y-1 overflow-y-auto font-mono text-xs">
+                {detail.proctorEvents.map((e, k) => (
+                  <li key={k} className="flex flex-wrap gap-x-3">
+                    <span className="text-ink-light">{new Date(e.at).toLocaleString()}</span>
+                    <span className="font-bold uppercase">{e.type.replace(/_/g, " ")}</span>
+                    <span className="text-ink-light">user {e.userId}</span>
+                    {e.details && <span>{e.details}</span>}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           {detail?.attempt.overallFeedback && (

@@ -4,6 +4,7 @@ import AptitudeTest from "./aptitudeTest.jsx";
 import CodeEditor from "../sandbox.jsx";
 import { LANGUAGES } from "../../languages.js";
 import { api } from "../../api.js";
+import ProctorGuard from "./ProctorGuard.jsx";
 
 function formatTime(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -18,6 +19,8 @@ export default function AssessmentTest() {
   const { token } = useParams();
   const [session, setSession] = useState(null);
   const [loadError, setLoadError] = useState("");
+  const [sessionLost, setSessionLost] = useState(false);
+  const onSessionLost = useCallback(() => setSessionLost(true), []);
 
   useEffect(() => {
     let ignore = false;
@@ -40,10 +43,26 @@ export default function AssessmentTest() {
     );
   }
   if (!session) return <p className="mt-8 text-sm text-ink-light">Loading...</p>;
+  if (sessionLost) {
+    return (
+      <div className="mt-8 space-y-4">
+        <p className="text-sm font-semibold text-red">
+          This session is no longer active (you were signed out or the account was used elsewhere). Your answers so far are saved.
+        </p>
+        <Link to="/candidate/auth" className="font-mono text-xs uppercase tracking-widest text-ink-light hover:text-red">
+          Sign in again &rarr;
+        </Link>
+      </div>
+    );
+  }
   // Aptitude is multiple choice with its own screen; SDE and Non-SDE share the written-answer Test.
-  if (session.attempt.typeOfInterview === "Aptitude") return <AptitudeTest session={session} />;
   const isSDE = session.attempt.typeOfInterview === "SDE";
-  return <Test session={session} isSDE={isSDE} />;
+  return (
+    <>
+      <ProctorGuard attemptId={session.attempt.id} onSessionLost={onSessionLost} />
+      {session.attempt.typeOfInterview === "Aptitude" ? <AptitudeTest session={session} /> : <Test session={session} isSDE={isSDE} />}
+    </>
+  );
 }
 
 const MAX_ANSWER_CHARS = 4000;
