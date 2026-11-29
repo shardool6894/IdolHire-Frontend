@@ -113,7 +113,14 @@ export default function AssessmentsUI() {
                 </span>
               </div>
               {assessment.questionSequence?.name && (
-                <p className="-mt-3 mb-6 text-sm text-ink-light">{assessment.questionSequence.name}</p>
+                <p className="-mt-3 mb-3 text-sm text-ink-light">{assessment.questionSequence.name}</p>
+              )}
+              {assessment.format && (
+                <div className="mb-6 flex flex-wrap gap-2 font-mono text-[11px] font-bold uppercase tracking-widest">
+                  <span className="border-2 border-ink px-2 py-0.5">{assessment.format.total} questions</span>
+                  <span className="border-2 border-red px-2 py-0.5 text-red">{assessment.format.noAi} without AI</span>
+                  <span className="border-2 border-blue px-2 py-0.5 text-blue">{assessment.format.ai} with AI</span>
+                </div>
               )}
 
               <div className="mb-8 flex flex-wrap items-center gap-4">

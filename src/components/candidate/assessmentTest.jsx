@@ -68,8 +68,9 @@ function writeSaved(key, value) {
   }
 }
 function Test({ session, isSDE }) {
-  const { attempt, questions, answers: savedAnswers, helper, now } = session;
+  const { attempt, questions, answers: savedAnswers, helper, now, format } = session;
   const total = questions.length;
+  const noAiCount = format?.noAi ?? 0; // Q1..noAiCount have the Helper locked off; the rest have it on
 
   // Stages are answered in order and answers are final, so the number of answers is the current stage.
   const [answers, setAnswers] = useState(savedAnswers);
@@ -90,6 +91,10 @@ function Test({ session, isSDE }) {
 
   const finalizing = !done && current >= total;
   const answering = !done && !finalizing;
+
+  // The server is the authority (it returns 403 for AI calls on no-AI questions); this just keeps the UI in step.
+  const aiAllowed = Boolean(questions[current]?.aiAllowed);
+  const helperLocked = !aiAllowed || locked; // permanently off on no-AI questions, otherwise locked once the candidate is ready
 
   // Countdown runs off the server's expiry time, corrected for this browser's clock drift.
   const expiresAt = new Date(attempt.expiresAt).getTime();
@@ -162,7 +167,7 @@ function Test({ session, isSDE }) {
   async function askHelper(e) {
     e.preventDefault();
     const text = question.trim();
-    if (!text || asking) return;
+    if (!aiAllowed || !text || asking) return; // never send an AI request on a no-AI question
     setAsking(true);
     setError("");
     try {
@@ -178,6 +183,7 @@ function Test({ session, isSDE }) {
   }
 
   async function lockHelper() {
+    if (!aiAllowed) return;
     setBusy(true);
     setError("");
     try {
@@ -234,9 +240,11 @@ function Test({ session, isSDE }) {
                 : "border-ink/30 text-ink-light";
             return (
               <Fragment key={i}>
-                {i > 0 && <span className="h-0.5 min-w-4 flex-1 bg-ink/20" />}
+                {i > 0 && (
+                  <span className={`min-w-4 flex-1 ${i === noAiCount ? "h-1 bg-ink/60" : "h-0.5 bg-ink/20"}`} />
+                )}
                 <span
-                  aria-label={`Stage ${i + 1}${isDone ? " (answered)" : active ? " (current)" : ""}`}
+                  aria-label={`Stage ${i + 1}${questions[i].aiAllowed ? ", AI help" : ", no AI help"}${isDone ? " (answered)" : active ? " (current)" : ""}`}
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[3px] font-mono text-sm font-bold ${style}`}
                 >
                   {isDone ? "\u2713" : i + 1}
@@ -290,6 +298,7 @@ function Test({ session, isSDE }) {
                   <div className="flex items-center justify-between gap-4">
                     <span className="font-mono text-xs uppercase tracking-widest text-ink-light">
                       Stage {r.stage + 1}
+                      {format ? ` \u00b7 ${r.aiAllowed ? "With AI" : "Without AI"}` : ""}
                     </span>
                     <span className="font-mono font-bold">{r.score}/5</span>
                   </div>
@@ -323,9 +332,27 @@ function Test({ session, isSDE }) {
         <>
           {/* The stage */}
           <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
-            <span className="inline-block border-2 border-yellow-dark bg-yellow/30 px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-ink">
-              Stage {current + 1} of {total}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-block border-2 border-yellow-dark bg-yellow/30 px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-ink">
+                Stage {current + 1} of {total}
+              </span>
+              {format && (
+                <span
+                  className={`inline-block border-2 px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest ${
+                    aiAllowed ? "border-blue bg-blue/10 text-blue" : "border-red bg-red/10 text-red"
+                  }`}
+                >
+                  {aiAllowed ? "AI help enabled" : "No AI help"}
+                </span>
+              )}
+            </div>
+            {format && (
+              <p className="font-mono text-xs uppercase tracking-widest text-ink-light">
+                {aiAllowed
+                  ? `Part 2 \u00b7 With AI \u00b7 Question ${current + 1 - noAiCount} of ${format.ai}`
+                  : `Part 1 \u00b7 Without AI \u00b7 Question ${current + 1} of ${format.noAi}`}
+              </p>
+            )}
             <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink">{questions[current].prompt}</p>
             {questions[current].trapClaim && (
               <blockquote className="space-y-1 border-l-4 border-blue bg-blue/5 px-4 py-3">
@@ -335,7 +362,16 @@ function Test({ session, isSDE }) {
             )}
           </div>
 
-          {/* Helper */}
+          {/* Helper: not rendered at all on no-AI questions */}
+          {!aiAllowed && format && (
+            <div className="space-y-1 border-[3px] border-dashed border-red/60 bg-red/5 p-6" role="note">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-red">AI Helper disabled</h2>
+              <p className="text-sm text-ink-light">
+                Questions 1&ndash;{noAiCount} are answered on your own. The AI Helper unlocks from question {noAiCount + 1}.
+              </p>
+            </div>
+          )}
+          {aiAllowed && (
           <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
             <h2 className="text-sm font-bold uppercase tracking-wide text-ink">
               {locked ? "Helper locked" : "Ask the Helper for hints"}
@@ -395,6 +431,7 @@ function Test({ session, isSDE }) {
             )}
             {!locked && errorLine}
           </div>
+          )}
 
            {/* SDE: the editor is available from the start; submitting also locks the Helper */}
           {isSDE && (
@@ -442,7 +479,7 @@ function Test({ session, isSDE }) {
                 </pre>
               </div>
               <p className="text-sm text-ink-light">
-                Submitting is final, and the Helper locks for the rest of this stage.
+                {aiAllowed ? "Submitting is final, and the Helper locks for the rest of this stage." : "Submitting is final."}
               </p>
               {busy && <p className="text-sm text-ink-light">Saving and grading your answer...</p>}
               {errorLine}
@@ -458,7 +495,7 @@ function Test({ session, isSDE }) {
           )}
 
           {/* Written answer (only once the Helper is locked) */}
-          {!isSDE && locked && (
+          {!isSDE && helperLocked && (
             <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
               <label htmlFor="answer" className="block text-sm font-bold uppercase tracking-wide text-ink">
                 Your answer

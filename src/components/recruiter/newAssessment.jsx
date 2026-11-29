@@ -6,8 +6,8 @@ const inputClass =
   "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
 const interviewInputClass = inputClass + " interview-input";
 
-// Suggested length per interview type: the DSA sequence has 5 coding stages, welding has 5 written ones.
-const DEFAULT_MINUTES = { SDE: 60, "Non-SDE": 45, Aptitude: 30 };
+// Suggested length per interview type. SDE and Non-SDE are now 10 questions (5 without AI, then 5 with AI).
+const DEFAULT_MINUTES = { SDE: 90, "Non-SDE": 75, Aptitude: 30 };
 
 export default function NewAssessment(){
   const navigate = useNavigate()
@@ -113,6 +113,15 @@ export default function NewAssessment(){
                   <option value="Aptitude">Aptitude (multiple choice)</option>
                 </select>
               </label>
+              {interviewType !== "Aptitude" && (
+                <div className="space-y-1 border-2 border-dashed border-ink/40 bg-cream px-3 py-2 text-xs">
+                  <p className="font-bold uppercase tracking-wide text-ink">10 questions</p>
+                  <p className="text-ink-light">
+                    <div><span className="font-bold text-red">Q1&ndash;Q5: no AI help</span> (the Helper is locked on the server).{" "}</div>
+                    <div><span className="font-bold text-blue">Q6&ndash;Q10: AI help enabled</span> and tracked.</div>
+                  </p>
+                </div>
+              )}
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Question sequence</span>
                 <select
@@ -123,7 +132,7 @@ export default function NewAssessment(){
                   disabled={loadingSequences || sequences.length === 0}
                 >
                   {sequences.length === 0 && (
-                    <option value="">{loadingSequences ? "Loading…" : "No sequences available"}</option>
+                    <option value="">{loadingSequences ? "Loading…" : interviewType === "Aptitude" ? "No sequences available" : "No 5 + 5 sequences available (run npm run seed)"}</option>
                   )}
                   {sequences.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>

@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { api } from "../../api.js";
 
+// Candidate, answered, no-AI score, with-AI score, total, status, response link.
+const ROW_GRID = "grid grid-cols-[1fr_auto_auto_auto_auto_auto_5rem]";
+const fmtScore = (part) => (!part || part.score == null ? "\u2014" : `${part.score}/${part.maxScore}`);
+
 const STATUS_LABELS = { complete: "Complete", in_progress: "In progress", expired: "Time expired" };
 
 export default function AssessmentResult() {
@@ -76,10 +80,12 @@ export default function AssessmentResult() {
         </div>
 
         <div className="overflow-hidden border-[3px] border-ink bg-cream-light shadow-hard-lg">
-          <div className="grid grid-cols-[1fr_auto_auto_auto_5rem] gap-4 border-b-2 border-ink bg-cream-dark px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink-light">
+          <div className={`${ROW_GRID} gap-4 border-b-2 border-ink bg-cream-dark px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink-light`}>
             <span>Candidate</span>
             <span>Answered</span>
-            <span>Score</span>
+            <span>No AI</span>
+            <span>With AI</span>
+            <span>Total</span>
             <span>Status</span>
             <span>Response</span>
           </div>
@@ -117,9 +123,11 @@ function ResultRow({ assessmentId, row }) {
 
   return (
     <div className="border-b-2 border-ink/15 last:border-b-0">
-      <div className="grid grid-cols-[1fr_auto_auto_auto_5rem] items-center gap-4 px-6 py-4">
+      <div className={`${ROW_GRID} items-center gap-4 px-6 py-4`}>
         <span className="truncate text-sm">{row.email}</span>
         <span className="font-mono text-sm">{row.answered}/{row.total}</span>
+        <span className="font-mono text-sm text-red">{fmtScore(row.breakdown?.noAi)}</span>
+        <span className="font-mono text-sm text-blue">{fmtScore(row.breakdown?.ai)}</span>
         <span className="font-mono text-sm">{row.score == null ? "\u2014" : `${row.score}/${row.maxScore}`}</span>
         <span className="text-sm font-bold uppercase tracking-wide text-blue">
           {STATUS_LABELS[row.status] ?? row.status}
@@ -138,6 +146,23 @@ function ResultRow({ assessmentId, row }) {
         <div className="space-y-6 border-t-2 border-ink/15 bg-cream px-6 py-5">
           {error && <p className="text-sm font-semibold text-red">{error}</p>}
           {!error && !detail && <p className="text-sm text-ink-light">Loading...</p>}
+          {detail?.attempt.breakdown && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                ["Without AI (Q1\u2013Q5)", detail.attempt.breakdown.noAi, "border-red text-red"],
+                ["With AI (Q6\u2013Q10)", detail.attempt.breakdown.ai, "border-blue text-blue"],
+              ].map(([label, part, tone]) => (
+                <div key={label} className={`border-2 bg-cream-light px-4 py-3 ${tone.split(" ")[0]}`}>
+                  <p className={`font-mono text-xs font-bold uppercase tracking-widest ${tone.split(" ")[1]}`}>{label}</p>
+                  <p className="mt-1 font-mono text-2xl font-bold text-ink">{fmtScore(part)}</p>
+                  <p className="font-mono text-xs text-ink-light">
+                    {part.answered}/{part.total} answered
+                    {part.aiQuestionsUsed > 0 || label.includes("With") ? ` \u00b7 Helper used on ${part.aiQuestionsUsed}` : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
           {detail?.attempt.overallFeedback && (
             <div className="space-y-2 border-2 border-ink/20 bg-cream-light px-4 py-3 text-sm">
               <p className="font-mono text-xs uppercase tracking-widest text-ink-light">Overall feedback</p>
@@ -154,10 +179,20 @@ function ResultRow({ assessmentId, row }) {
           )}
           {detail?.responses.map((r, i) => (
             <div key={i} className="space-y-3">
+              {r.section && r.section !== detail.responses[i - 1]?.section && (
+                <h3
+                  className={`border-b-2 pb-1 font-mono text-xs font-bold uppercase tracking-widest ${
+                    r.aiAllowed ? "border-blue text-blue" : "border-red text-red"
+                  }`}
+                >
+                  {r.aiAllowed ? "Part 2 \u00b7 With AI help (Q6\u2013Q10)" : "Part 1 \u00b7 Without AI help (Q1\u2013Q5)"}
+                </h3>
+              )}
               <p className="whitespace-pre-wrap text-sm font-semibold">
                 <span className="mr-2 font-mono text-xs text-ink-light">
                   Stage {i + 1}
                   {r.axis ? ` \u00b7 ${r.axis}` : ""}
+                  {r.section ? ` \u00b7 ${r.aiAllowed ? (r.aiUsed ? "AI used" : "AI available, not used") : "No AI"}` : ""}
                 </span>
                 {r.prompt}
               </p>
