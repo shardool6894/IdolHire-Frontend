@@ -120,6 +120,9 @@ export default function AssessmentsUI() {
                   <span className="border-2 border-ink px-2 py-0.5">{assessment.format.total} questions</span>
                   <span className="border-2 border-red px-2 py-0.5 text-red">{assessment.format.noAi} without AI</span>
                   <span className="border-2 border-blue px-2 py-0.5 text-blue">{assessment.format.ai} with AI</span>
+                  {assessment.customQuestionCount > 0 && (
+                    <span className="border-2 border-ink/40 px-2 py-0.5 text-ink-light">{assessment.customQuestionCount} custom</span>
+                  )}
                 </div>
               )}
 

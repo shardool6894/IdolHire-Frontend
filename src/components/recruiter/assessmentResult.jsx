@@ -192,6 +192,7 @@ function ResultRow({ assessmentId, row }) {
                 <span className="mr-2 font-mono text-xs text-ink-light">
                   Stage {i + 1}
                   {r.axis ? ` \u00b7 ${r.axis}` : ""}
+                  {r.custom ? " \u00b7 Custom question" : ""}
                   {r.section ? ` \u00b7 ${r.aiAllowed ? (r.aiUsed ? "AI used" : "AI available, not used") : "No AI"}` : ""}
                 </span>
                 {r.prompt}

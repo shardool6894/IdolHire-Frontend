@@ -20,6 +20,9 @@ export default function NewAssessment(){
   const [loading, setLoading] = useState(false);
   const [loadingSequences, setLoadingSequences] = useState(true);
   const [error, setError] = useState("");
+  // Own questions replacing seeded slots: { [slotIndex]: { prompt, guidance } }. Slots depend on the
+  // chosen sequence, so this is cleared whenever the type or sequence changes.
+  const [customs, setCustoms] = useState({});
 
   // Switching the interview type must immediately drop the previous type's list and selection.
   // Otherwise the old sequenceId stays selected (and submittable) until the new list arrives,
@@ -28,6 +31,7 @@ export default function NewAssessment(){
     setInterviewType(next);
     setSequences([]);
     setSequenceId("");
+    setCustoms({});
     setError("");
     setLoadingSequences(true);
     if (!durationEdited) setDuration(DEFAULT_MINUTES[next]);
@@ -57,14 +61,29 @@ export default function NewAssessment(){
     };
   }, [interviewType]);
 
+  const selected = sequences.find((s) => s.id === sequenceId);
+
   async function createAssessment(e){
     e.preventDefault();
     setLoading(true);
     setError("");
+    const customQuestions = Object.entries(customs).map(([slot, c]) => ({
+      index: Number(slot), prompt: c.prompt.trim(), guidance: c.guidance.trim() || undefined,
+    }));
+    const empty = customQuestions.find((c) => !c.prompt);
+    if (empty) {
+      setLoading(false);
+      return setError(`Write your question for Q${empty.index + 1}, or switch it back to the seeded one.`);
+    }
     try {
       await api("/assessments", {
         method: "POST",
-        body: { typeOfInterview: interviewType, questionSequenceId: sequenceId, durationMinutes: Number(duration) },
+        body: {
+          typeOfInterview: interviewType,
+          questionSequenceId: sequenceId,
+          durationMinutes: Number(duration),
+          customQuestions: customQuestions.length ? customQuestions : undefined,
+        },
       });
       navigate("/recruiter/assessments");
     } catch (err) {
@@ -97,7 +116,7 @@ export default function NewAssessment(){
         </div>
 
         <div className="mt-8">
-          <div className="mx-auto max-w-sm space-y-5 border-2 border-ink bg-cream-light p-6 shadow-hard">
+          <div className={`mx-auto space-y-5 border-2 border-ink bg-cream-light p-6 shadow-hard ${interviewType === "Aptitude" ? "max-w-sm" : "max-w-2xl"}`}>
             <h2 className="font-display text-lg uppercase tracking-tight text-ink">New assessment</h2>
             <form className="space-y-4" onSubmit={createAssessment}>
               <label className="block space-y-1.5">
@@ -117,8 +136,8 @@ export default function NewAssessment(){
                 <div className="space-y-1 border-2 border-dashed border-ink/40 bg-cream px-3 py-2 text-xs">
                   <p className="font-bold uppercase tracking-wide text-ink">10 questions</p>
                   <p className="text-ink-light">
-                    <div><span className="font-bold text-red">Q1&ndash;Q5: no AI help</span> (the Helper is locked on the server).{" "}</div>
-                    <div><span className="font-bold text-blue">Q6&ndash;Q10: AI help enabled</span> and tracked.</div>
+                    <span className="font-bold text-red">Q1&ndash;Q5: no AI help</span> (the Helper is locked on the server).{" "}
+                    <span className="font-bold text-blue">Q6&ndash;Q10: AI help enabled</span> and tracked.
                   </p>
                 </div>
               )}
@@ -128,7 +147,10 @@ export default function NewAssessment(){
                   className={inputClass}
                   required
                   value={sequenceId}
-                  onChange={(e) => setSequenceId(e.target.value)}
+                  onChange={(e) => {
+                    setSequenceId(e.target.value);
+                    setCustoms({});
+                  }}
                   disabled={loadingSequences || sequences.length === 0}
                 >
                   {sequences.length === 0 && (
@@ -139,7 +161,11 @@ export default function NewAssessment(){
                   ))}
                 </select>
               </label>
-              
+
+              {interviewType !== "Aptitude" && selected?.questions && (
+                <QuestionSlots questions={selected.questions} customs={customs} setCustoms={setCustoms} />
+              )}
+
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Duration (minutes)</span>
                 <input
@@ -179,6 +205,79 @@ export default function NewAssessment(){
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// The 10 questions of the chosen sequence. Each slot can be swapped for the recruiter's own question;
+// a swapped slot keeps its AI rule (Q1-Q5 no AI, Q6-Q10 AI), so the total stays 10 and the split 5 + 5.
+function QuestionSlots({ questions, customs, setCustoms }) {
+  const count = Object.keys(customs).length;
+  const set = (i, patch) => setCustoms((c) => ({ ...c, [i]: { ...c[i], ...patch } }));
+  const clear = (i) =>
+    setCustoms((c) => Object.fromEntries(Object.entries(c).filter(([slot]) => Number(slot) !== i)));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Questions (always 10)</span>
+        <span className="font-mono text-xs text-ink-light">
+          {10 - count} seeded &middot; {count} your own
+        </span>
+      </div>
+      <ol className="space-y-2">
+        {questions.map((q, i) => {
+          const custom = customs[i];
+          return (
+            <li key={i} className="space-y-2">
+              {(i === 0 || questions[i - 1].aiAllowed !== q.aiAllowed) && (
+                <p
+                  className={`border-b-2 pt-2 pb-1 font-mono text-xs font-bold uppercase tracking-widest ${
+                    q.aiAllowed ? "border-blue text-blue" : "border-red text-red"
+                  }`}
+                >
+                  {q.aiAllowed ? "Part 2 \u00b7 With AI help (Q6\u2013Q10)" : "Part 1 \u00b7 Without AI help (Q1\u2013Q5)"}
+                </p>
+              )}
+              <div className={`space-y-2 border-2 px-3 py-2 ${custom ? "border-blue bg-blue/5" : "border-ink/20"}`}>
+                <div className="flex items-start gap-3">
+                  <span className="font-mono text-xs font-bold text-ink-light">Q{i + 1}</span>
+                  <p className={`min-w-0 flex-1 text-xs ${custom ? "text-ink-light line-through" : "text-ink"}`}>
+                    <span className="line-clamp-3 whitespace-pre-wrap">{q.prompt}</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => (custom ? clear(i) : set(i, { prompt: "", guidance: "" }))}
+                    className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-ink hover:text-red hover:underline"
+                  >
+                    {custom ? "Use seeded" : "Replace"}
+                  </button>
+                </div>
+                {custom && (
+                  <div className="space-y-2">
+                    <textarea
+                      rows={3}
+                      maxLength={2000}
+                      value={custom.prompt}
+                      onChange={(e) => set(i, { prompt: e.target.value })}
+                      placeholder={`Your question for Q${i + 1} (${q.aiAllowed ? "AI help enabled" : "no AI help"})`}
+                      className={inputClass}
+                    />
+                    <textarea
+                      rows={2}
+                      maxLength={2000}
+                      value={custom.guidance}
+                      onChange={(e) => set(i, { guidance: e.target.value })}
+                      placeholder="Optional: what a strong answer covers (only you and the scorer see this)"
+                      className={inputClass}
+                    />
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

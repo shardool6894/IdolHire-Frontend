@@ -13,6 +13,7 @@ const inputClass =
 export default function RecruiterLoginPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState("login"); // "login" | "signup"
+  const [name, setName] = useState(""); // signup only
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -37,6 +38,10 @@ export default function RecruiterLoginPage() {
     e.preventDefault();
     setError(null);
 
+    if (mode === "signup" && !name.trim()) {
+      setError("Enter your name");
+      return;
+    }
     if (mode === "signup" && !EMAIL_RE.test(email.trim())) {
       setError("Enter a valid email address, like name@example.com");
       return;
@@ -45,7 +50,10 @@ export default function RecruiterLoginPage() {
     setLoading(true);
     try {
       const path = mode === "login" ? "/auth/login" : "/auth/register";
-      const data = await api(path, { method: "POST", body: { email, password, role: ROLE } });
+      const data = await api(path, {
+        method: "POST",
+        body: mode === "login" ? { email, password, role: ROLE } : { name: name.trim(), email, password, role: ROLE },
+      });
       onAuthenticated(data.user);
     } catch (err) {
       setError(err.message);
@@ -116,6 +124,23 @@ export default function RecruiterLoginPage() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {mode === "signup" && (
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
+                        Full name
+                      </span>
+                      <input
+                        type="text"
+                        required
+                        autoComplete="name"
+                        maxLength={100}
+                        className={inputClass}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                      />
+                    </label>
+                  )}
+
                   <label className="block space-y-1.5">
                     <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
                       Email
