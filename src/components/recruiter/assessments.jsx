@@ -157,7 +157,7 @@ export default function AssessmentsUI() {
         </div>
       </div>
 
-      {candidateId && <CandidateProfileModal candidateId={candidateId} onClose={closeCandidate} />}
+      {candidateId && <CandidateProfileModal key={candidateId} candidateId={candidateId} onClose={closeCandidate} />}
     </div>
   );
 }

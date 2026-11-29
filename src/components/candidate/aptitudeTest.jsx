@@ -11,7 +11,7 @@ const letter = (i) => String.fromCharCode(65 + i);
 
 // Aptitude interview: one multiple-choice question at a time, graded by the server, no Helper.
 // The session comes from the join page (same shape as the other interview types).
-export default function AptitudeTest({ session, onFinished }) {
+export default function AptitudeTest({ session }) {
   const { attempt, questions, answers: savedAnswers, now } = session;
   const total = questions.length;
 
@@ -23,9 +23,6 @@ export default function AptitudeTest({ session, onFinished }) {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [results, setResults] = useState(null);
-  useEffect(() => {
-    if (done) onFinished?.();
-  }, [done, onFinished]);
 
   const finalizing = !done && current >= total;
   const answering = !done && !finalizing;
@@ -83,6 +80,23 @@ export default function AptitudeTest({ session, onFinished }) {
       setSelected(null);
       setBusy(false);
       // Last question: there is nothing left to do, so hand in straight away.
+      if (current + 1 >= total) await finish();
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  // Skipping is final, like an answer: the question counts as wrong and the next one opens.
+  async function skipQuestion() {
+    if (busy || !window.confirm("Skip this question? You can't come back to it.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/attempts/${attempt.id}/skip`, { method: "POST", body: { questionIndex: current } });
+      setAnswers((a) => [...a, ""]);
+      setSelected(null);
+      setBusy(false);
       if (current + 1 >= total) await finish();
     } catch (err) {
       setError(err.message);
@@ -236,6 +250,14 @@ export default function AptitudeTest({ session, onFinished }) {
             className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
+          </button>
+          <button
+            type="button"
+            onClick={skipQuestion}
+            disabled={busy}
+            className="ml-3 border-[3px] border-ink bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Skip this question
           </button>
         </div>
       )}

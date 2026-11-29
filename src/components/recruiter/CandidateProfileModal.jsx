@@ -145,13 +145,12 @@ export default function CandidateProfileModal({ candidateId, onClose }) {
   const [tab, setTab] = useState("profile");
   const closeRef = useRef(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     let cancelled = false;
-    setData(null);
-    setError("");
-    setTab("profile");
     api(`/talent/${candidateId}`)
       .then((d) => !cancelled && setData(d))
       .catch((err) => !cancelled && setError(err.message));

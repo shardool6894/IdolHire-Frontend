@@ -267,12 +267,12 @@ function ResultRow({ assessmentId, row }) {
               )}
 
               {r.answer === null ? (
-                <p className="font-mono text-xs text-ink-light">Not answered</p>
+                <p className="font-mono text-xs text-ink-light">{r.skipped ? "Skipped by candidate" : "Not answered"}</p>
               ) : (
                 <p className="whitespace-pre-wrap border-2 border-blue/50 bg-blue/5 px-3 py-2 text-sm">{r.answer}</p>
               )}
 
-              {r.answer !== null && (
+              {(r.answer !== null || r.skipped) && (
                 <p className="whitespace-pre-wrap text-sm">
                   <span className="mr-2 font-mono text-xs uppercase tracking-widest text-ink-light">
                     {r.autoGraded ? "Auto score" : "AI score"} {r.score == null ? "not graded" : `${r.score}/${r.maxScore ?? 5}`}
