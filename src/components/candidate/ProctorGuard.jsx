@@ -16,6 +16,28 @@ const MESSAGES = {
   session_conflict: "Another login was detected on your account.",
 };
 
+const norm = (t) => (t || "").replace(/\s+/g, " ").trim();
+
+// Plain-text content of whatever editable the event happened in (textarea, input or CodeMirror).
+function fieldEl(target) {
+  if (!(target instanceof Element)) return null;
+  if (target.matches("textarea,input")) return target;
+  return target.closest(".cm-content") || (target.isContentEditable ? target : null);
+}
+const fieldText = (el) => (!el ? "" : "value" in el ? el.value : el.innerText || "");
+
+// Where (if anywhere) the pasted text was already visible on the page before the paste.
+function findSource(pasted, field) {
+  const needle = norm(pasted);
+  if (!needle) return "none";
+  if (field && norm(fieldText(field)).includes(needle)) return "same_field";
+  const others = [...document.querySelectorAll("textarea,input,.cm-content")].filter((el) => el !== field);
+  if (others.some((el) => norm(fieldText(el)).includes(needle))) return "other_field";
+  const clone = document.body.cloneNode(true);
+  clone.querySelectorAll("textarea,input,.cm-editor,[role=alertdialog]").forEach((n) => n.remove());
+  return norm(clone.textContent).includes(needle) ? "page_text" : "none";
+}
+
 // Watches the test page, logs suspicious events for the recruiter and shows a warning.
 // It never ends or blocks the test.
 export default function ProctorGuard({ attemptId, onSessionLost }) {
@@ -24,13 +46,13 @@ export default function ProctorGuard({ attemptId, onSessionLost }) {
   const hiddenAt = useRef(null);
 
   const flag = useCallback(
-    (type, details, { warn = true } = {}) => {
+    (type, details, { warn = true, meta, dedupe = true } = {}) => {
       const now = Date.now();
-      if (now - (last.current[type] ?? 0) < 1500) return;
+      if (dedupe && now - (last.current[type] ?? 0) < 1500) return;
       last.current[type] = now;
       api(`/attempts/${attemptId}/proctor`, {
         method: "POST",
-        body: { type, details, at: new Date(now).toISOString() },
+        body: { type, details, meta, at: new Date(now).toISOString() },
       }).catch((err) => err.status === 401 && onSessionLost?.());
       if (warn && MESSAGES[type]) setWarning({ type, text: MESSAGES[type], at: now });
     },
@@ -58,10 +80,33 @@ export default function ProctorGuard({ attemptId, onSessionLost }) {
       on(window, "focus", () => flag("window_focus", "Window regained focus", { warn: false })),
       on(document, "copy", () => flag("copy", "Copy action")),
       on(document, "cut", () => flag("cut", "Cut action")),
-      on(document, "paste", (e) => {
-        const len = e.clipboardData?.getData("text")?.length ?? 0;
-        flag("paste", `Paste action (${len} chars)`);
-      }),
+      on(
+        document,
+        "paste",
+        (e) => {
+          // Capture phase: read the state before the browser inserts the text, then measure the change.
+          const pasted = e.clipboardData?.getData("text") ?? "";
+          const field = fieldEl(e.target);
+          const before = fieldText(field).length;
+          const source = findSource(pasted, field);
+          setTimeout(() => {
+            const after = fieldText(field).length;
+            flag("paste", `Pasted ${pasted.length} chars (${source === "none" ? "not seen on screen before" : "already on screen: " + source})`, {
+              dedupe: false,
+              meta: {
+                pastedText: pasted.slice(0, 2000),
+                pastedLength: pasted.length,
+                wasOnScreen: source !== "none",
+                source,
+                fieldBefore: before,
+                fieldAfter: after,
+                netChange: after - before,
+              },
+            });
+          }, 60);
+        },
+        true
+      ),
       on(document, "contextmenu", (e) => {
         e.preventDefault();
         flag("context_menu", "Right-click");

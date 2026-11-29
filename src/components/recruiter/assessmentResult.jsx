@@ -180,6 +180,14 @@ function ResultRow({ assessmentId, row }) {
                     <span className="font-bold uppercase">{e.type.replace(/_/g, " ")}</span>
                     <span className="text-ink-light">user {e.userId}</span>
                     {e.details && <span>{e.details}</span>}
+                    {e.meta && (
+                      <span className="basis-full space-y-0.5 border-l-2 border-red pl-2">
+                        <span className="block text-ink-light">
+                          Already on screen: {e.meta.wasOnScreen ? `yes (${e.meta.source.replace("_", " ")})` : "no"} · Field {e.meta.fieldBefore} → {e.meta.fieldAfter} chars (net {e.meta.netChange >= 0 ? "+" : ""}{e.meta.netChange})
+                        </span>
+                        <span className="block max-h-24 overflow-y-auto whitespace-pre-wrap break-words bg-cream px-2 py-1">{e.meta.pastedText}</span>
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

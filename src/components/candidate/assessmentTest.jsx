@@ -20,6 +20,8 @@ export default function AssessmentTest() {
   const [session, setSession] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [sessionLost, setSessionLost] = useState(false);
+  const [finished, setFinished] = useState(false); // test submitted: stop proctoring
+  const onFinished = useCallback(() => setFinished(true), []);
   const onSessionLost = useCallback(() => setSessionLost(true), []);
 
   useEffect(() => {
@@ -59,8 +61,12 @@ export default function AssessmentTest() {
   const isSDE = session.attempt.typeOfInterview === "SDE";
   return (
     <>
-      <ProctorGuard attemptId={session.attempt.id} onSessionLost={onSessionLost} />
-      {session.attempt.typeOfInterview === "Aptitude" ? <AptitudeTest session={session} /> : <Test session={session} isSDE={isSDE} />}
+      {!finished && <ProctorGuard attemptId={session.attempt.id} onSessionLost={onSessionLost} />}
+      {session.attempt.typeOfInterview === "Aptitude" ? (
+        <AptitudeTest session={session} onFinished={onFinished} />
+      ) : (
+        <Test session={session} isSDE={isSDE} onFinished={onFinished} />
+      )}
     </>
   );
 }
@@ -86,7 +92,7 @@ function writeSaved(key, value) {
     /* storage unavailable: the draft just won't survive a refresh */
   }
 }
-function Test({ session, isSDE }) {
+function Test({ session, isSDE, onFinished }) {
   const { attempt, questions, answers: savedAnswers, helper, now, format } = session;
   const total = questions.length;
   const noAiCount = format?.noAi ?? 0; // Q1..noAiCount have the Helper locked off; the rest have it on
@@ -107,6 +113,9 @@ function Test({ session, isSDE }) {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [results, setResults] = useState(null); // scores and feedback, once the test is submitted
+  useEffect(() => {
+    if (done) onFinished?.();
+  }, [done, onFinished]);
 
   const finalizing = !done && current >= total;
   const answering = !done && !finalizing;

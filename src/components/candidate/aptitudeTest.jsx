@@ -11,7 +11,7 @@ const letter = (i) => String.fromCharCode(65 + i);
 
 // Aptitude interview: one multiple-choice question at a time, graded by the server, no Helper.
 // The session comes from the join page (same shape as the other interview types).
-export default function AptitudeTest({ session }) {
+export default function AptitudeTest({ session, onFinished }) {
   const { attempt, questions, answers: savedAnswers, now } = session;
   const total = questions.length;
 
@@ -23,6 +23,9 @@ export default function AptitudeTest({ session }) {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [results, setResults] = useState(null);
+  useEffect(() => {
+    if (done) onFinished?.();
+  }, [done, onFinished]);
 
   const finalizing = !done && current >= total;
   const answering = !done && !finalizing;
