@@ -21,6 +21,9 @@ export default function AssessmentTest() {
   const [loadError, setLoadError] = useState("");
   const [sessionLost, setSessionLost] = useState(false);
   const onSessionLost = useCallback(() => setSessionLost(true), []);
+  // Set once the test is submitted, so the proctoring guard and the end warning stop.
+  const [finished, setFinished] = useState(false);
+  const onFinished = useCallback(() => setFinished(true), []);
 
   useEffect(() => {
     let ignore = false;
@@ -113,7 +116,7 @@ function writeSaved(key, value) {
     /* storage unavailable: the draft just won't survive a refresh */
   }
 }
-function Test({ session, isSDE }) {
+function Test({ session, isSDE, onFinished }) {
   const { attempt, questions, answers: savedAnswers, helper, now, format } = session;
   const total = questions.length;
   const noAiCount = format?.noAi ?? 0; // Q1..noAiCount have the Helper locked off; the rest have it on
@@ -186,6 +189,10 @@ function Test({ session, isSDE }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- submit once every stage is answered
     if (finalizing) finish();
   }, [finalizing, finish]);
+  // Tell the page the test is over so it can stop proctoring.
+  useEffect(() => {
+    if (done) onFinished?.();
+  }, [done, onFinished]);
   useEffect(() => {
     writeSaved(draftKey(attempt.id, current), draft);
   }, [attempt.id, current, draft]);

@@ -16,6 +16,11 @@ const MESSAGES = {
   session_conflict: "Another login was detected on your account.",
 };
 
+// One flag per absence from the test. A short blur (address bar, a notification, a dialog) isn't flagged;
+// switching tabs always is. Our own confirm()/alert() dialogs blur the window too, so they are ignored.
+const BLUR_GRACE_MS = 1000;
+const DIALOG_QUIET_MS = 600;
+
 const norm = (t) => (t || "").replace(/\s+/g, " ").trim();
 
 // Plain-text content of whatever editable the event happened in (textarea, input or CodeMirror).
@@ -43,7 +48,11 @@ function findSource(pasted, field) {
 export default function ProctorGuard({ attemptId, onSessionLost }) {
   const [warning, setWarning] = useState(null);
   const last = useRef({}); // type -> timestamp, to avoid duplicate flags from one action
-  const hiddenAt = useRef(null);
+  const away = useRef(false); // true from the first blur/hidden until the window is focused again
+  const logged = useRef(false); // this absence has already produced its one flag
+  const hiddenDuring = useRef(false);
+  const graceTimer = useRef(null);
+  const quietUntil = useRef(0);
 
   const flag = useCallback(
     (type, details, { warn = true, meta, dedupe = true } = {}) => {
@@ -60,24 +69,56 @@ export default function ProctorGuard({ attemptId, onSessionLost }) {
   );
 
   useEffect(() => {
+    const logAway = () => {
+      if (!away.current || logged.current) return;
+      logged.current = true;
+      if (hiddenDuring.current) flag("tab_switch", "Switched to another tab or window", { dedupe: false });
+      else flag("window_blur", "Window lost focus", { dedupe: false });
+    };
+    const startAway = () => {
+      if (away.current || Date.now() < quietUntil.current) return;
+      away.current = true;
+      logged.current = false;
+      hiddenDuring.current = document.hidden;
+      clearTimeout(graceTimer.current);
+      graceTimer.current = setTimeout(logAway, BLUR_GRACE_MS);
+    };
+    const endAway = () => {
+      away.current = false;
+      clearTimeout(graceTimer.current);
+    };
+
+    // The app's own confirm/alert/prompt dialogs steal focus: don't count that as the candidate leaving.
+    const nativeDialogs = {};
+    for (const name of ["confirm", "alert", "prompt"]) {
+      nativeDialogs[name] = window[name];
+      window[name] = (...args) => {
+        quietUntil.current = Number.POSITIVE_INFINITY;
+        try {
+          return nativeDialogs[name].apply(window, args);
+        } finally {
+          quietUntil.current = Date.now() + DIALOG_QUIET_MS;
+          endAway();
+        }
+      };
+    }
+
     const on = (target, ev, fn, opts) => {
       target.addEventListener(ev, fn, opts);
       return () => target.removeEventListener(ev, fn, opts);
     };
     const off = [
       on(document, "visibilitychange", () => {
-        if (document.hidden) hiddenAt.current = Date.now();
-        else if (hiddenAt.current) {
-          const secs = Math.round((Date.now() - hiddenAt.current) / 1000);
-          hiddenAt.current = null;
-          flag("tab_switch", `Away from the test tab for ${secs}s`);
-        }
+        if (document.hidden) {
+          startAway();
+          if (away.current) {
+            hiddenDuring.current = true; // a tab switch is deliberate: log it now, once
+            logAway();
+          }
+        } else if (document.hasFocus()) endAway();
       }),
-      on(window, "blur", () => {
-        // A tab switch also fires blur; give visibilitychange a moment so we log one warning, not two.
-        setTimeout(() => !document.hidden && flag("window_blur", "Window lost focus"), 200);
-      }),
-      on(window, "focus", () => flag("window_focus", "Window regained focus", { warn: false })),
+      on(window, "blur", startAway),
+      on(window, "focus", endAway),
       on(document, "copy", () => flag("copy", "Copy action")),
       on(document, "cut", () => flag("cut", "Cut action")),
       on(
@@ -132,7 +173,11 @@ export default function ProctorGuard({ attemptId, onSessionLost }) {
         if (e.inputType === "insertFromDrop" || len > 40) flag("rapid_input", `Input of ${len || "unknown"} chars via ${e.inputType}`);
       }),
     ];
-    return () => off.forEach((f) => f());
+    return () => {
+      off.forEach((f) => f());
+      clearTimeout(graceTimer.current);
+      for (const name of Object.keys(nativeDialogs)) window[name] = nativeDialogs[name];
+    };
   }, [flag]);
 
   // Heartbeat keeps this session marked active (so a second login is refused) and detects replaced sessions.
