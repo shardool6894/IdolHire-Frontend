@@ -162,6 +162,30 @@ function ResultRow({ assessmentId, row }) {
                 {r.prompt}
               </p>
 
+              {r.options && (
+                <ol className="space-y-1.5 text-sm">
+                  {r.options.map((option, k) => {
+                    const tags = [k === r.correctIndex && "Correct", k === r.pickedIndex && "Picked"].filter(Boolean);
+                    return (
+                      <li
+                        key={k}
+                        className={`flex items-center gap-3 border-2 px-3 py-1.5 ${
+                          k === r.correctIndex ? "border-blue bg-blue/10" : k === r.pickedIndex ? "border-red/60 bg-red/5" : "border-ink/15"
+                        } ${k === r.pickedIndex ? "font-semibold" : ""}`}
+                      >
+                        <span className="font-mono text-xs text-ink-light">{String.fromCharCode(65 + k)}</span>
+                        <span className="whitespace-pre-wrap">{option}</span>
+                        {tags.length > 0 && (
+                          <span className="ml-auto font-mono text-[10px] uppercase tracking-widest text-ink-light">
+                            {tags.join(" \u00b7 ")}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+
               {r.trapClaim && (
                 <p className="whitespace-pre-wrap border-l-4 border-blue bg-blue/5 px-3 py-2 text-xs">
                   <span className="mr-1 font-mono uppercase tracking-widest text-ink-light">AI copilot claim:</span>
@@ -185,7 +209,7 @@ function ResultRow({ assessmentId, row }) {
               {r.answer !== null && (
                 <p className="whitespace-pre-wrap text-sm">
                   <span className="mr-2 font-mono text-xs uppercase tracking-widest text-ink-light">
-                    AI score {r.score == null ? "not graded" : `${r.score}/5`}
+                    {r.autoGraded ? "Auto score" : "AI score"} {r.score == null ? "not graded" : `${r.score}/${r.maxScore ?? 5}`}
                   </span>
                   {r.rationale}
                 </p>

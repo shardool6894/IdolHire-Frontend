@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import AptitudeTest from "./aptitudeTest.jsx";
 import CodeEditor from "../sandbox.jsx";
 import { LANGUAGES } from "../../languages.js";
 import { api } from "../../api.js";
@@ -36,6 +37,8 @@ export default function AssessmentTest() {
     );
   }
   if (!session) return <p className="mt-8 text-sm text-ink-light">Loading...</p>;
+  // Aptitude is multiple choice with its own screen; SDE and Non-SDE share the written-answer Test.
+  if (session.attempt.typeOfInterview === "Aptitude") return <AptitudeTest session={session} />;
   const isSDE = session.attempt.typeOfInterview === "SDE";
   return <Test session={session} isSDE={isSDE} />;
 }

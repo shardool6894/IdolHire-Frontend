@@ -7,7 +7,7 @@ const inputClass =
 const interviewInputClass = inputClass + " interview-input";
 
 // Suggested length per interview type: the DSA sequence has 5 coding stages, welding has 5 written ones.
-const DEFAULT_MINUTES = { SDE: 60, "Non-SDE": 45 };
+const DEFAULT_MINUTES = { SDE: 60, "Non-SDE": 45, Aptitude: 30 };
 
 export default function NewAssessment(){
   const navigate = useNavigate()
@@ -110,6 +110,7 @@ export default function NewAssessment(){
                 >
                   <option value="SDE">SDE</option>
                   <option value="Non-SDE">Non-SDE</option>
+                  <option value="Aptitude">Aptitude (multiple choice)</option>
                 </select>
               </label>
               <label className="block space-y-1.5">
