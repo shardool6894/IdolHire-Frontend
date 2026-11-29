@@ -112,6 +112,13 @@ export default function AssessmentsUI() {
                   {assessment.status}
                 </span>
               </div>
+              {assessment.phase !== "unscheduled" && (
+                <p className="mb-3 font-mono text-xs text-ink-light">
+                  {assessment.phase.toUpperCase()}
+                  {assessment.startsAt && ` · from ${new Date(assessment.startsAt).toLocaleString()}`}
+                  {assessment.endsAt && ` · until ${new Date(assessment.endsAt).toLocaleString()}`}
+                </p>
+              )}
               {assessment.questionSequence?.name && (
                 <p className="-mt-3 mb-3 text-sm text-ink-light">{assessment.questionSequence.name}</p>
               )}
@@ -143,6 +150,13 @@ export default function AssessmentsUI() {
                   className="button-brutal border-[3px] border-ink bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
                 >
                   View Results
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/recruiter/assessments/${assessment.id}/monitor`)}
+                  className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink"
+                >
+                  Live Dashboard
                 </button>
                 <button
                   type="button"

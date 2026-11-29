@@ -5,6 +5,7 @@ import CandidateLoginPage from "../components/candidate/login-page.jsx";
 import AssessmentsUI from "../components/recruiter/assessments.jsx"
 import NewAssessment from "../components/recruiter/newAssessment.jsx"
 import AssessmentResult from "../components/recruiter/assessmentResult.jsx"
+import AssessmentDashboard from "../components/recruiter/assessmentDashboard.jsx"
 import RecruiterLayout from "../components/recruiter/RecruiterLayout.jsx"
 import CandidateLayout from "../components/candidate/CandidateLayout.jsx"
 import JoinAssessment from "../components/candidate/joinAssessment.jsx"
@@ -20,6 +21,7 @@ export default function AppRoutes() {
         <Route path="/recruiter/assessments" element={<AssessmentsUI />} />
         <Route path="/recruiter/assessments/new" element={<NewAssessment />} />
         <Route path="/recruiter/assessments/:id" element={<AssessmentResult />} />
+        <Route path="/recruiter/assessments/:id/monitor" element={<AssessmentDashboard />} />
       </Route>
       <Route element={<CandidateLayout />}>
         <Route path="/candidate/join" element={<JoinAssessment />} />

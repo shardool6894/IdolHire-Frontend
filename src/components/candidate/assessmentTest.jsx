@@ -28,7 +28,7 @@ export default function AssessmentTest() {
     let ignore = false;
     api("/attempts/join", { method: "POST", body: { token } })
       .then((data) => !ignore && setSession(data))
-      .catch((err) => !ignore && setLoadError(err.message));
+      .catch((err) => !ignore && setLoadError(err.data?.code === "NOT_STARTED" ? `This assessment opens on ${new Date(err.data.startsAt).toLocaleString()}.` : err.message));
     return () => {
       ignore = true;
     };
@@ -61,6 +61,7 @@ export default function AssessmentTest() {
   const isSDE = session.attempt.typeOfInterview === "SDE";
   return (
     <>
+      {!finished && <EndWarning expiresAt={session.attempt.expiresAt} serverNow={session.now} />}
       {!finished && <ProctorGuard attemptId={session.attempt.id} onSessionLost={onSessionLost} />}
       {session.attempt.typeOfInterview === "Aptitude" ? (
         <AptitudeTest session={session} onFinished={onFinished} />
@@ -68,6 +69,28 @@ export default function AssessmentTest() {
         <Test session={session} isSDE={isSDE} onFinished={onFinished} />
       )}
     </>
+  );
+}
+
+// Small non-blocking banner for the last minute. Uses the server's clock (offset taken from the join response),
+// and the attempt's expiry, which already reflects any scheduled end time.
+function EndWarning({ expiresAt, serverNow }) {
+  const [offset] = useState(() => new Date(serverNow).getTime() - Date.now());
+  const end = new Date(expiresAt).getTime();
+  const [left, setLeft] = useState(() => end - (Date.now() + offset));
+  useEffect(() => {
+    const t = window.setInterval(() => setLeft(end - (Date.now() + offset)), 1000);
+    return () => window.clearInterval(t);
+  }, [end, offset]);
+  if (left > 60_000 || left <= 0) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed left-1/2 top-4 z-40 -translate-x-1/2 border-[3px] border-ink bg-red px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-widest text-cream shadow-hard-lg"
+    >
+      Less than 1 minute left. Your answers will be submitted automatically.
+    </div>
   );
 }
 

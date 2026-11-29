@@ -24,7 +24,7 @@ export default function JoinAssessment() {
       await api("/attempts/join", { method: "POST", body: { token: clean } });
       navigate(`/candidate/test/${encodeURIComponent(clean)}`);
     } catch (err) {
-      setError(err.message);
+      setError(err.data?.code === "NOT_STARTED" ? `This assessment opens on ${new Date(err.data.startsAt).toLocaleString()}.` : err.message);
     } finally {
       setLoading(false);
     }

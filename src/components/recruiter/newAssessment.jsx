@@ -8,6 +8,19 @@ const interviewInputClass = inputClass + " interview-input";
 
 // Suggested length per interview type. SDE and Non-SDE are now 10 questions (5 without AI, then 5 with AI).
 const DEFAULT_MINUTES = { SDE: 90, "Non-SDE": 75, Aptitude: 30 };
+const MAX_QUESTIONS = 50;
+
+// Mirrors the server: the first ceil(n/2) slots have no AI help, the rest do. Seeded questions fill each
+// half in order; a slot with no seeded question left has `prompt: undefined` and must be written by the recruiter.
+function buildSlots(questions, count) {
+  const noAi = Math.ceil(count / 2);
+  const poolNo = questions.filter((q) => !q.aiAllowed);
+  const poolAi = questions.filter((q) => q.aiAllowed);
+  return Array.from({ length: count }, (_, i) => {
+    const aiAllowed = i >= noAi;
+    return { aiAllowed, prompt: (aiAllowed ? poolAi[i - noAi] : poolNo[i])?.prompt };
+  });
+}
 
 export default function NewAssessment(){
   const navigate = useNavigate()
@@ -17,6 +30,9 @@ export default function NewAssessment(){
   const [sequenceId, setSequenceId] = useState("");
   const [duration, setDuration] = useState(DEFAULT_MINUTES.SDE); // matches the initial type
   const [durationEdited, setDurationEdited] = useState(false); // once the recruiter types a value, stop overriding it
+  const [questionCount, setQuestionCount] = useState("10");
+  const [startsAt, setStartsAt] = useState(""); // datetime-local strings, optional
+  const [endsAt, setEndsAt] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingSequences, setLoadingSequences] = useState(true);
   const [error, setError] = useState("");
@@ -32,6 +48,7 @@ export default function NewAssessment(){
     setSequences([]);
     setSequenceId("");
     setCustoms({});
+    setQuestionCount(next === "Aptitude" ? "" : "10");
     setError("");
     setLoadingSequences(true);
     if (!durationEdited) setDuration(DEFAULT_MINUTES[next]);
@@ -62,14 +79,31 @@ export default function NewAssessment(){
   }, [interviewType]);
 
   const selected = sequences.find((s) => s.id === sequenceId);
+  const isAptitude = interviewType === "Aptitude";
+  // Aptitude can't ask more than the sequence has; the other types can go further by writing their own questions.
+  const maxCount = isAptitude ? selected?.questions?.length ?? MAX_QUESTIONS : MAX_QUESTIONS;
+  const count = Number(questionCount);
+  const countValid = Number.isInteger(count) && count >= 1 && count <= maxCount;
+
+  // Aptitude: start from the whole sequence whenever a sequence is picked.
+  useEffect(() => {
+    if (isAptitude && selected?.questions?.length) setQuestionCount(String(selected.questions.length));
+  }, [isAptitude, selected]);
 
   async function createAssessment(e){
     e.preventDefault();
     setLoading(true);
     setError("");
-    const customQuestions = Object.entries(customs).map(([slot, c]) => ({
-      index: Number(slot), prompt: c.prompt.trim(), guidance: c.guidance.trim() || undefined,
-    }));
+    if (!countValid) {
+      setLoading(false);
+      return setError(`Number of questions must be a whole number from 1 to ${maxCount}`);
+    }
+    // Slots the sequence can't fill are always custom; replaced slots are the ones the recruiter chose.
+    const slots = isAptitude ? [] : buildSlots(selected?.questions ?? [], count);
+    const customQuestions = slots.flatMap((slot, i) => {
+      const c = customs[i] ?? (slot.prompt ? null : { prompt: "", guidance: "" });
+      return c ? [{ index: i, prompt: c.prompt.trim(), guidance: (c.guidance ?? "").trim() || undefined }] : [];
+    });
     const empty = customQuestions.find((c) => !c.prompt);
     if (empty) {
       setLoading(false);
@@ -82,6 +116,9 @@ export default function NewAssessment(){
           typeOfInterview: interviewType,
           questionSequenceId: sequenceId,
           durationMinutes: Number(duration),
+          questionCount: count,
+          startsAt: startsAt ? new Date(startsAt).toISOString() : undefined,
+          endsAt: endsAt ? new Date(endsAt).toISOString() : undefined,
           customQuestions: customQuestions.length ? customQuestions : undefined,
         },
       });
@@ -162,8 +199,24 @@ export default function NewAssessment(){
                 </select>
               </label>
 
-              {interviewType !== "Aptitude" && selected?.questions && (
-                <QuestionSlots questions={selected.questions} customs={customs} setCustoms={setCustoms} />
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
+                  Number of questions{isAptitude && selected?.questions ? ` (max ${maxCount})` : ""}
+                </span>
+                <input
+                  className={inputClass}
+                  type="number"
+                  min="1"
+                  max={maxCount}
+                  step="1"
+                  required
+                  value={questionCount}
+                  onChange={(e) => setQuestionCount(e.target.value)}
+                />
+              </label>
+
+              {!isAptitude && selected?.questions && countValid && (
+                <QuestionSlots questions={selected.questions} count={count} customs={customs} setCustoms={setCustoms} />
               )}
 
               <label className="block space-y-1.5">
@@ -182,6 +235,22 @@ export default function NewAssessment(){
                   }}
                 />
               </label>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  ["Start time (optional)", startsAt, setStartsAt],
+                  ["End time (optional)", endsAt, setEndsAt],
+                ].map(([label, value, set]) => (
+                  <label key={label} className="block space-y-1.5">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">{label}</span>
+                    <input className={inputClass} type="datetime-local" value={value} onChange={(e) => set(e.target.value)} />
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-ink-light">
+                Candidates can't enter before the start time, and every running attempt is stopped at the end time. Leave both
+                empty to open the assessment immediately. Times are in your local time zone.
+              </p>
 
               {error && <p className="text-xs font-semibold text-red">{error}</p>}
 
@@ -209,49 +278,58 @@ export default function NewAssessment(){
   );
 }
 
-// The 10 questions of the chosen sequence. Each slot can be swapped for the recruiter's own question;
-// a swapped slot keeps its AI rule (Q1-Q5 no AI, Q6-Q10 AI), so the total stays 10 and the split 5 + 5.
-function QuestionSlots({ questions, customs, setCustoms }) {
-  const count = Object.keys(customs).length;
-  const set = (i, patch) => setCustoms((c) => ({ ...c, [i]: { ...c[i], ...patch } }));
+// One slot per question. The first half have no AI help, the rest do. Each seeded slot can be swapped for the
+// recruiter's own question; a slot the sequence has no seeded question for must be written by the recruiter.
+function QuestionSlots({ questions, count, customs, setCustoms }) {
+  const slots = buildSlots(questions, count);
+  const noAi = Math.ceil(count / 2);
+  const own = slots.filter((slot, i) => customs[i] || !slot.prompt).length;
+  const set = (i, patch) => setCustoms((c) => ({ ...c, [i]: { prompt: "", guidance: "", ...c[i], ...patch } }));
   const clear = (i) =>
     setCustoms((c) => Object.fromEntries(Object.entries(c).filter(([slot]) => Number(slot) !== i)));
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Questions (always 10)</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Questions ({count})</span>
         <span className="font-mono text-xs text-ink-light">
-          {10 - count} seeded &middot; {count} your own
+          {count - own} seeded &middot; {own} your own
         </span>
       </div>
       <ol className="space-y-2">
-        {questions.map((q, i) => {
-          const custom = customs[i];
+        {slots.map((q, i) => {
+          const required = !q.prompt; // nothing seeded for this slot
+          const custom = customs[i] ?? (required ? { prompt: "", guidance: "" } : null);
           return (
             <li key={i} className="space-y-2">
-              {(i === 0 || questions[i - 1].aiAllowed !== q.aiAllowed) && (
+              {(i === 0 || i === noAi) && (
                 <p
                   className={`border-b-2 pt-2 pb-1 font-mono text-xs font-bold uppercase tracking-widest ${
                     q.aiAllowed ? "border-blue text-blue" : "border-red text-red"
                   }`}
                 >
-                  {q.aiAllowed ? "Part 2 \u00b7 With AI help (Q6\u2013Q10)" : "Part 1 \u00b7 Without AI help (Q1\u2013Q5)"}
+                  {q.aiAllowed
+                    ? `Part 2 \u00b7 With AI help (Q${noAi + 1}\u2013Q${count})`
+                    : `Part 1 \u00b7 Without AI help (Q1\u2013Q${noAi})`}
                 </p>
               )}
               <div className={`space-y-2 border-2 px-3 py-2 ${custom ? "border-blue bg-blue/5" : "border-ink/20"}`}>
                 <div className="flex items-start gap-3">
                   <span className="font-mono text-xs font-bold text-ink-light">Q{i + 1}</span>
-                  <p className={`min-w-0 flex-1 text-xs ${custom ? "text-ink-light line-through" : "text-ink"}`}>
-                    <span className="line-clamp-3 whitespace-pre-wrap">{q.prompt}</span>
+                  <p className={`min-w-0 flex-1 text-xs ${custom ? "text-ink-light" : "text-ink"} ${custom && !required ? "line-through" : ""}`}>
+                    <span className="line-clamp-3 whitespace-pre-wrap">
+                      {required ? "No seeded question for this slot. Write your own." : q.prompt}
+                    </span>
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => (custom ? clear(i) : set(i, { prompt: "", guidance: "" }))}
-                    className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-ink hover:text-red hover:underline"
-                  >
-                    {custom ? "Use seeded" : "Replace"}
-                  </button>
+                  {!required && (
+                    <button
+                      type="button"
+                      onClick={() => (customs[i] ? clear(i) : set(i, {}))}
+                      className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-ink hover:text-red hover:underline"
+                    >
+                      {customs[i] ? "Use seeded" : "Replace"}
+                    </button>
+                  )}
                 </div>
                 {custom && (
                   <div className="space-y-2">

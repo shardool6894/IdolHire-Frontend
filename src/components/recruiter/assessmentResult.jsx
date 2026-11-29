@@ -6,6 +6,16 @@ import { api } from "../../api.js";
 const ROW_GRID = "grid grid-cols-[1fr_auto_auto_auto_auto_auto_5rem]";
 const fmtScore = (part) => (!part || part.score == null ? "\u2014" : `${part.score}/${part.maxScore}`);
 
+// Part labels follow the assessment's own split (it is no longer always 5 + 5).
+const partLabels = (breakdown) => {
+  const n = breakdown?.noAi?.total ?? 0;
+  const m = breakdown?.ai?.total ?? 0;
+  return {
+    noAi: `Without AI (Q1\u2013Q${n})`,
+    ai: m ? `With AI (Q${n + 1}\u2013Q${n + m})` : "With AI (none)",
+  };
+};
+
 const STATUS_LABELS = { complete: "Complete", in_progress: "In progress", expired: "Time expired" };
 
 export default function AssessmentResult() {
@@ -154,8 +164,8 @@ function ResultRow({ assessmentId, row }) {
           {detail?.attempt.breakdown && (
             <div className="grid gap-3 sm:grid-cols-2">
               {[
-                ["Without AI (Q1\u2013Q5)", detail.attempt.breakdown.noAi, "border-red text-red"],
-                ["With AI (Q6\u2013Q10)", detail.attempt.breakdown.ai, "border-blue text-blue"],
+                [partLabels(detail.attempt.breakdown).noAi, detail.attempt.breakdown.noAi, "border-red text-red"],
+                [partLabels(detail.attempt.breakdown).ai, detail.attempt.breakdown.ai, "border-blue text-blue"],
               ].map(([label, part, tone]) => (
                 <div key={label} className={`border-2 bg-cream-light px-4 py-3 ${tone.split(" ")[0]}`}>
                   <p className={`font-mono text-xs font-bold uppercase tracking-widest ${tone.split(" ")[1]}`}>{label}</p>
@@ -215,7 +225,9 @@ function ResultRow({ assessmentId, row }) {
                     r.aiAllowed ? "border-blue text-blue" : "border-red text-red"
                   }`}
                 >
-                  {r.aiAllowed ? "Part 2 \u00b7 With AI help (Q6\u2013Q10)" : "Part 1 \u00b7 Without AI help (Q1\u2013Q5)"}
+                  {r.aiAllowed
+                    ? `Part 2 \u00b7 With AI help ${partLabels(detail.attempt.breakdown).ai.replace(/^With AI /, "")}`
+                    : `Part 1 \u00b7 Without AI help ${partLabels(detail.attempt.breakdown).noAi.replace(/^Without AI /, "")}`}
                 </h3>
               )}
               <p className="whitespace-pre-wrap text-sm font-semibold">
