@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../api.js";
+import SubmittedSummary from "./SubmittedSummary.jsx";
 
 function formatTime(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -114,11 +115,11 @@ export default function AptitudeTest({ session, onFinished }) {
   }
 
   const errorLine = error && <p className="text-xs font-semibold text-red">{error}</p>;
-  const stageResult = (i) => results?.stages.find((s) => s.stage === i);
 
   return (
     <div className="mt-8 space-y-8">
-      {/* Progress + controls */}
+      {/* Progress + controls (hidden after submit: the candidate no longer sees the questions) */}
+      {!done && (
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex min-w-0 max-w-3xl flex-1 items-center gap-3 overflow-x-auto py-1">
           {questions.map((_, i) => {
@@ -165,37 +166,9 @@ export default function AptitudeTest({ session, onFinished }) {
           </div>
         )}
       </div>
-
-      {done && (
-        <div className="space-y-6 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
-          <div className="space-y-2">
-            <h2 className="font-display text-xl uppercase tracking-tight text-ink">Test submitted</h2>
-            <p className="text-base">Your responses have been sent to the recruiter.</p>
-          </div>
-
-          {results?.overallFeedback && <p className="text-lg font-semibold text-ink">{results.overallFeedback}</p>}
-
-          {results && (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {questions.map((_, i) => {
-                const r = stageResult(i);
-                const label = !r ? "Not answered" : r.score > 0 ? "Correct" : "Incorrect";
-                const style = !r
-                  ? "border-ink/20 text-ink-light"
-                  : r.score > 0
-                    ? "border-blue bg-blue/10 text-blue"
-                    : "border-red/60 bg-red/5 text-red";
-                return (
-                  <li key={i} className={`border-2 px-3 py-2 text-center ${style}`}>
-                    <span className="block font-mono text-xs uppercase tracking-widest">Q{i + 1}</span>
-                    <span className="text-sm font-bold">{label}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
       )}
+
+      {done && <SubmittedSummary results={results} showAiUsage={false} />}
 
       {finalizing && (
         <div className="space-y-5 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">

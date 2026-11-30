@@ -19,9 +19,9 @@ export default function JoinAssessment() {
     setError("");
     try {
       const clean = token.trim().toUpperCase();
-      // Starts the attempt (and the timer) on the server, or resumes one already in progress.
-      // The test page joins again by itself; this call only validates the token and surfaces errors here.
-      await api("/attempts/join", { method: "POST", body: { token: clean } });
+      // Only checks the token and surfaces errors here. Nothing starts: the test page shows the instructions
+      // first, and the timer begins when the candidate presses Start.
+      await api("/attempts/preview", { method: "POST", body: { token: clean } });
       navigate(`/candidate/test/${encodeURIComponent(clean)}`);
     } catch (err) {
       setError(err.data?.code === "NOT_STARTED" ? `This assessment opens on ${new Date(err.data.startsAt).toLocaleString()}.` : err.message);

@@ -5,6 +5,8 @@ import CodeEditor from "../sandbox.jsx";
 import { LANGUAGES } from "../../languages.js";
 import { api } from "../../api.js";
 import ProctorGuard from "./ProctorGuard.jsx";
+import SubmittedSummary from "./SubmittedSummary.jsx";
+import InstructionPanel from "./InstructionPanel.jsx";
 
 function formatTime(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -25,15 +27,39 @@ export default function AssessmentTest() {
   const [finished, setFinished] = useState(false);
   const onFinished = useCallback(() => setFinished(true), []);
 
+  const [info, setInfo] = useState(null); // instruction panel content, until the candidate presses Start
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState("");
+
+  const describe = (err) =>
+    err.data?.code === "NOT_STARTED" ? `This assessment opens on ${new Date(err.data.startsAt).toLocaleString()}.` : err.message;
+
+  // First look at the assessment without starting it. Someone who already has an attempt running (refresh,
+  // second device) goes straight back in; everyone else sees the instructions and starts the clock themselves.
   useEffect(() => {
     let ignore = false;
-    api("/attempts/join", { method: "POST", body: { token } })
-      .then((data) => !ignore && setSession(data))
-      .catch((err) => !ignore && setLoadError(err.data?.code === "NOT_STARTED" ? `This assessment opens on ${new Date(err.data.startsAt).toLocaleString()}.` : err.message));
+    api("/attempts/preview", { method: "POST", body: { token } })
+      .then((preview) =>
+        preview.started
+          ? api("/attempts/join", { method: "POST", body: { token } }).then((data) => !ignore && setSession(data))
+          : !ignore && setInfo(preview)
+      )
+      .catch((err) => !ignore && setLoadError(describe(err)));
     return () => {
       ignore = true;
     };
   }, [token]);
+
+  async function startTest() {
+    setStarting(true);
+    setStartError("");
+    try {
+      setSession(await api("/attempts/join", { method: "POST", body: { token } }));
+    } catch (err) {
+      setStartError(describe(err));
+      setStarting(false);
+    }
+  }
 
   if (loadError) {
     return (
@@ -45,6 +71,7 @@ export default function AssessmentTest() {
       </div>
     );
   }
+  if (!session && info) return <InstructionPanel info={info} onStart={startTest} starting={starting} error={startError} />;
   if (!session) return <p className="mt-8 text-sm text-ink-light">Loading...</p>;
   if (sessionLost) {
     return (
@@ -302,7 +329,8 @@ function Test({ session, isSDE, onFinished }) {
 
   return (
     <div className="mt-8 space-y-8">
-      {/* Stepper + controls */}
+      {/* Stepper + controls (hidden after submit: the candidate no longer sees the questions) */}
+      {!done && (
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex min-w-0 max-w-3xl flex-1 items-center gap-3 overflow-x-auto py-1">
           {questions.map((_, i) => {
@@ -351,41 +379,9 @@ function Test({ session, isSDE, onFinished }) {
           </div>
         )}
       </div>
-
-      {done && (
-        <div className="space-y-6 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
-          <div className="space-y-2">
-            <h2 className="font-display text-xl uppercase tracking-tight text-ink">Test submitted</h2>
-            <p className="text-base">Your responses have been sent to the recruiter.</p>
-          </div>
-
-          {results?.overallFeedback && (
-            <div className="space-y-2">
-              <h3 className="text-sm font-bold uppercase tracking-wide text-ink">Overall feedback</h3>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed">{results.overallFeedback}</p>
-            </div>
-          )}
-
-          {results?.stages.length > 0 ? (
-            <ul className="space-y-3">
-              {results.stages.map((r) => (
-                <li key={r.stage} className="border-2 border-ink/20 px-4 py-3 text-sm">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-xs uppercase tracking-widest text-ink-light">
-                      Stage {r.stage + 1}
-                      {format ? ` \u00b7 ${r.aiAllowed ? "With AI" : "Without AI"}` : ""}
-                    </span>
-                    <span className="font-mono font-bold">{r.score}/5</span>
-                  </div>
-                  <p className="mt-1 whitespace-pre-wrap">{r.rationale}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-ink-light">Scores aren&rsquo;t available yet.</p>
-          )}
-        </div>
       )}
+
+      {done && <SubmittedSummary results={results} />}
 
       {finalizing && (
         <div className="space-y-5 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">

@@ -11,7 +11,7 @@ const STATUS = {
   time_up: { label: "Time up", tone: "text-ink-light" },
 };
 const FILTERS = [["", "All"], ...Object.entries(STATUS).map(([k, v]) => [k, v.label])];
-const ROW_GRID = "grid grid-cols-[1.5fr_auto_auto_auto_auto_auto_auto] gap-4";
+const ROW_GRID = "grid grid-cols-[1.5fr_auto_auto_auto_auto_auto_auto_auto] gap-4";
 const fmtTime = (t) => (t ? new Date(t).toLocaleTimeString() : "\u2014");
 
 function Tile({ label, value, tone = "text-ink", hint }) {
@@ -66,6 +66,7 @@ export default function AssessmentDashboard() {
 
   // Load now and whenever a filter changes, then refresh while the tab is visible.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch
     load();
     const t = window.setInterval(() => !document.hidden && load(), REFRESH_MS);
     return () => window.clearInterval(t);
@@ -175,7 +176,8 @@ export default function AssessmentDashboard() {
           <div className="min-w-[56rem]">
             <div className={`${ROW_GRID} border-b-2 border-ink bg-cream-dark px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink-light`}>
               <span>Candidate</span>
-              <span>Logged in</span>
+              <span>Login</span>
+              <span>Logout</span>
               <span>Started</span>
               <span>Status</span>
               <span>Progress</span>
@@ -196,6 +198,9 @@ export default function AssessmentDashboard() {
                   </span>
                 </span>
                 <span className="font-mono text-xs">{fmtTime(s.loggedInAt)}</span>
+                <span className="font-mono text-xs" title={s.sessions?.length > 1 ? `${s.sessions.length} sign-ins during this test` : undefined}>
+                  {s.loggedOutAt ? fmtTime(s.loggedOutAt) : s.loggedInAt ? "Signed in" : "—"}
+                </span>
                 <span className="font-mono text-xs">{fmtTime(s.startedAt)}</span>
                 <span className={`text-xs font-bold uppercase tracking-wide ${STATUS[s.status].tone}`}>
                   {STATUS[s.status].label}

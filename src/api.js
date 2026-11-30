@@ -19,3 +19,22 @@ export async function api(path, { method = "GET", body } = {}) {
   }
   return data;
 }
+
+// Downloads a file the API protects with the login cookie (a plain link can't send it cross-origin).
+export async function downloadFile(path, filename) {
+  const res = await fetch(`${API}${path}`, { credentials: "include" });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    const err = new Error(data.error || "Download failed. Please try again.");
+    err.status = res.status;
+    throw err;
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

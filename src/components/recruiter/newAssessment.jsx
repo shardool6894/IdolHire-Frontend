@@ -87,6 +87,7 @@ export default function NewAssessment(){
 
   // Aptitude: start from the whole sequence whenever a sequence is picked.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync the count to the picked sequence
     if (isAptitude && selected?.questions?.length) setQuestionCount(String(selected.questions.length));
   }, [isAptitude, selected]);
 

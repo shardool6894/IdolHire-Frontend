@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
-import { api } from "../../api.js";
+import { api, downloadFile } from "../../api.js";
 
 // Candidate, answered, no-AI score, with-AI score, total, status, response link.
 const ROW_GRID = "grid grid-cols-[1fr_auto_auto_auto_auto_auto_5rem]";
@@ -26,6 +26,7 @@ export default function AssessmentResult() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     api(`/assessments/${id}/results`)
@@ -38,6 +39,18 @@ export default function AssessmentResult() {
   }, [id]);
 
   const onBack = () => navigate("/recruiter/assessments");
+
+  async function downloadCsv() {
+    setDownloading(true);
+    setError("");
+    try {
+      await downloadFile(`/assessments/${id}/results.csv`, `results-${assessment?.token ?? id}.csv`);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDownloading(false);
+    }
+  }
   const onHome = () => navigate("/");
 
   return (
@@ -87,6 +100,14 @@ export default function AssessmentResult() {
               Token {assessment?.token ?? "—"} · {assessment ? `${assessment.durationMinutes} min` : "—"}
             </p>
           </div>
+          <button
+            type="button"
+            onClick={downloadCsv}
+            disabled={downloading || loading || rows.length === 0}
+            className="button-brutal border-[3px] border-ink bg-red px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {downloading ? "Preparing..." : "Download results (CSV)"}
+          </button>
         </div>
 
         <div className="overflow-hidden border-[3px] border-ink bg-cream-light shadow-hard-lg">
@@ -176,6 +197,22 @@ function ResultRow({ assessmentId, row }) {
                   </p>
                 </div>
               ))}
+            </div>
+          )}
+          {detail?.sessions?.length > 0 && (
+            <div className="space-y-2 border-2 border-ink bg-cream-light px-4 py-3 text-sm">
+              <p className="font-mono text-xs font-bold uppercase tracking-widest text-ink-light">Login / logout times</p>
+              <ul className="space-y-1 font-mono text-xs">
+                {detail.sessions.map((s, k) => (
+                  <li key={k} className="flex flex-wrap gap-x-4">
+                    <span>In: {new Date(s.loggedInAt).toLocaleString()}</span>
+                    <span>
+                      Out: {s.loggedOutAt ? new Date(s.loggedOutAt).toLocaleString() : "still signed in"}
+                      {s.endedBy === "timeout" ? " (went idle)" : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           {detail?.proctorEvents?.length > 0 && (
