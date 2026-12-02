@@ -37,7 +37,7 @@ export default function Homepage() {
             Practice the interview an AI can&rsquo;t talk you through.
           </h1>
           <p className="max-w-lg text-base leading-relaxed text-ink-light">
-            Written scenarios, coding challenges and multiple-choice aptitude tests, each against the clock.
+            Written scenarios, coding challenges and each interview opening with a multiple-choice aptitude round, all against the clock.
             Use the AI Helper for hints, but it locks the moment you commit to an answer.
           </p>
         </div>

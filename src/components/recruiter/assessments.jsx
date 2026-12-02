@@ -124,7 +124,10 @@ export default function AssessmentsUI() {
               )}
               {assessment.format && (
                 <div className="mb-6 flex flex-wrap gap-2 font-mono text-[11px] font-bold uppercase tracking-widest">
-                  <span className="border-2 border-ink px-2 py-0.5">{assessment.format.total} questions</span>
+                  <span className="border-2 border-ink px-2 py-0.5">{assessment.format.total + (assessment.format.aptitude ?? 0)} questions</span>
+                  {assessment.format.aptitude > 0 && (
+                    <span className="border-2 border-ink px-2 py-0.5">{assessment.format.aptitude} aptitude</span>
+                  )}
                   <span className="border-2 border-red px-2 py-0.5 text-red">{assessment.format.noAi} without AI</span>
                   <span className="border-2 border-blue px-2 py-0.5 text-blue">{assessment.format.ai} with AI</span>
                   {assessment.customQuestionCount > 0 && (

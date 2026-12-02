@@ -146,7 +146,9 @@ function writeSaved(key, value) {
 function Test({ session, isSDE, onFinished }) {
   const { attempt, questions, answers: savedAnswers, helper, now, format } = session;
   const total = questions.length;
-  const noAiCount = format?.noAi ?? 0; // Q1..noAiCount have the Helper locked off; the rest have it on
+  const aptCount = format?.aptitude ?? 0; // first aptitude questions: multiple choice, no Helper
+  const noAiCount = format?.noAi ?? 0; // then noAiCount written questions with the Helper off; the rest have it on
+  const [selected, setSelected] = useState(null); // picked option on a multiple-choice question
 
   // Stages are answered in order and answers are final, so the number of answers is the current stage.
   const [answers, setAnswers] = useState(savedAnswers);
@@ -170,6 +172,7 @@ function Test({ session, isSDE, onFinished }) {
 
   // The server is the authority (it returns 403 for AI calls on no-AI questions); this just keeps the UI in step.
   const aiAllowed = Boolean(questions[current]?.aiAllowed);
+  const isMcq = Array.isArray(questions[current]?.options);
   const helperLocked = !aiAllowed || locked; // permanently off on no-AI questions, otherwise locked once the candidate is ready
 
   // Countdown runs off the server's expiry time, corrected for this browser's clock drift.
@@ -278,9 +281,9 @@ function Test({ session, isSDE, onFinished }) {
   }
 
   async function submitAnswer() {
-    const code = draft.trim();
+    const code = isMcq ? String(selected ?? "") : draft.trim();
     if (!code) return;
-    const text = isSDE ? "```" + language + "\n" + code + "\n```" : code;
+    const text = isSDE && !isMcq ? "```" + language + "\n" + code + "\n```" : code;
     setBusy(true);
     setError("");
     try {
@@ -291,6 +294,7 @@ function Test({ session, isSDE, onFinished }) {
       setMessages([]);
       setQuestion("");
       setDraft("");
+      setSelected(null);
       setOutput("");
       setOutputFailed(false);
     } catch (err) {
@@ -344,7 +348,7 @@ function Test({ session, isSDE, onFinished }) {
             return (
               <Fragment key={i}>
                 {i > 0 && (
-                  <span className={`min-w-4 flex-1 ${i === noAiCount ? "h-1 bg-ink/60" : "h-0.5 bg-ink/20"}`} />
+                  <span className={`min-w-4 flex-1 ${i === aptCount || i === aptCount + noAiCount ? "h-1 bg-ink/60" : "h-0.5 bg-ink/20"}`} />
                 )}
                 <span
                   aria-label={`Stage ${i + 1}${questions[i].aiAllowed ? ", AI help" : ", no AI help"}${isDone ? " (answered)" : active ? " (current)" : ""}`}
@@ -427,9 +431,11 @@ function Test({ session, isSDE, onFinished }) {
             </div>
             {format && (
               <p className="font-mono text-xs uppercase tracking-widest text-ink-light">
-                {aiAllowed
-                  ? `Part 2 \u00b7 With AI \u00b7 Question ${current + 1 - noAiCount} of ${format.ai}`
-                  : `Part 1 \u00b7 Without AI \u00b7 Question ${current + 1} of ${format.noAi}`}
+                {isMcq
+                  ? `Part 1 \u00b7 Aptitude \u00b7 Question ${current + 1} of ${aptCount}`
+                  : aiAllowed
+                    ? `Part 3 \u00b7 With AI \u00b7 Question ${current + 1 - aptCount - noAiCount} of ${format.ai}`
+                    : `Part 2 \u00b7 Without AI \u00b7 Question ${current + 1 - aptCount} of ${format.noAi}`}
               </p>
             )}
             <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink">{questions[current].prompt}</p>
@@ -442,11 +448,11 @@ function Test({ session, isSDE, onFinished }) {
           </div>
 
           {/* Helper: not rendered at all on no-AI questions */}
-          {!aiAllowed && format && (
+          {!aiAllowed && !isMcq && format && (
             <div className="space-y-1 border-[3px] border-dashed border-red/60 bg-red/5 p-6" role="note">
               <h2 className="text-sm font-bold uppercase tracking-wide text-red">AI Helper disabled</h2>
               <p className="text-sm text-ink-light">
-                Questions 1&ndash;{noAiCount} are answered on your own. The AI Helper unlocks from question {noAiCount + 1}.
+                Questions {aptCount + 1}&ndash;{aptCount + noAiCount} are answered on your own. The AI Helper unlocks from question {aptCount + noAiCount + 1}.
               </p>
             </div>
           )}
@@ -513,7 +519,27 @@ function Test({ session, isSDE, onFinished }) {
           )}
 
            {/* SDE: the editor is available from the start; submitting also locks the Helper */}
-          {isSDE && (
+          {isMcq && (
+            <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+              <fieldset className="space-y-3">
+                <legend className="sr-only">Choose one answer</legend>
+                {questions[current].options.map((option, i) => (
+                  <label key={i} className={`flex cursor-pointer items-center gap-4 border-2 px-4 py-3 text-base transition-colors ${selected === i ? "border-red bg-red/5 text-ink" : "border-ink/30 hover:border-ink"}`}>
+                    <input type="radio" name={`question-${current}`} checked={selected === i} onChange={() => setSelected(i)} disabled={busy} className="h-4 w-4 shrink-0 accent-red" />
+                    <span className="font-mono text-sm font-bold text-ink-light">{String.fromCharCode(65 + i)}</span>
+                    <span className="whitespace-pre-wrap">{option}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <p className="text-sm text-ink-light">Submitting is final.</p>
+              {error && <p className="text-sm font-semibold text-red">{error}</p>}
+              <button type="button" onClick={submitAnswer} disabled={busy || selected === null} className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40">
+                {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
+              </button>
+            </div>
+          )}
+
+          {isSDE && !isMcq && (
             <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-bold uppercase tracking-wide text-ink">Your solution</span>
@@ -574,7 +600,7 @@ function Test({ session, isSDE, onFinished }) {
           )}
 
           {/* Written answer (only once the Helper is locked) */}
-          {!isSDE && helperLocked && (
+          {!isSDE && !isMcq && helperLocked && (
             <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
               <label htmlFor="answer" className="block text-sm font-bold uppercase tracking-wide text-ink">
                 Your answer

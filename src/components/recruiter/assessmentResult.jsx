@@ -8,11 +8,13 @@ const fmtScore = (part) => (!part || part.score == null ? "\u2014" : `${part.sco
 
 // Part labels follow the assessment's own split (it is no longer always 5 + 5).
 const partLabels = (breakdown) => {
+  const a = breakdown?.aptitude?.total ?? 0;
   const n = breakdown?.noAi?.total ?? 0;
   const m = breakdown?.ai?.total ?? 0;
   return {
-    noAi: `Without AI (Q1\u2013Q${n})`,
-    ai: m ? `With AI (Q${n + 1}\u2013Q${n + m})` : "With AI (none)",
+    aptitude: a ? `Aptitude (Q1\u2013Q${a})` : "Aptitude (none)",
+    noAi: `Without AI (Q${a + 1}\u2013Q${a + n})`,
+    ai: m ? `With AI (Q${a + n + 1}\u2013Q${a + n + m})` : "With AI (none)",
   };
 };
 
@@ -185,6 +187,7 @@ function ResultRow({ assessmentId, row }) {
           {detail?.attempt.breakdown && (
             <div className="grid gap-3 sm:grid-cols-2">
               {[
+                ...(detail.attempt.breakdown.aptitude?.total ? [[partLabels(detail.attempt.breakdown).aptitude, detail.attempt.breakdown.aptitude, "border-ink text-ink"]] : []),
                 [partLabels(detail.attempt.breakdown).noAi, detail.attempt.breakdown.noAi, "border-red text-red"],
                 [partLabels(detail.attempt.breakdown).ai, detail.attempt.breakdown.ai, "border-blue text-blue"],
               ].map(([label, part, tone]) => (
@@ -259,12 +262,14 @@ function ResultRow({ assessmentId, row }) {
               {r.section && r.section !== detail.responses[i - 1]?.section && (
                 <h3
                   className={`border-b-2 pb-1 font-mono text-xs font-bold uppercase tracking-widest ${
-                    r.aiAllowed ? "border-blue text-blue" : "border-red text-red"
+                    r.section === "aptitude" ? "border-ink text-ink" : r.aiAllowed ? "border-blue text-blue" : "border-red text-red"
                   }`}
                 >
-                  {r.aiAllowed
-                    ? `Part 2 \u00b7 With AI help ${partLabels(detail.attempt.breakdown).ai.replace(/^With AI /, "")}`
-                    : `Part 1 \u00b7 Without AI help ${partLabels(detail.attempt.breakdown).noAi.replace(/^Without AI /, "")}`}
+                  {r.section === "aptitude"
+                    ? `Part 1 \u00b7 Aptitude ${partLabels(detail.attempt.breakdown).aptitude.replace(/^Aptitude /, "")}`
+                    : r.aiAllowed
+                      ? `Part 3 \u00b7 With AI help ${partLabels(detail.attempt.breakdown).ai.replace(/^With AI /, "")}`
+                      : `Part 2 \u00b7 Without AI help ${partLabels(detail.attempt.breakdown).noAi.replace(/^Without AI /, "")}`}
                 </h3>
               )}
               <p className="whitespace-pre-wrap text-sm font-semibold">

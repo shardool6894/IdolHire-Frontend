@@ -1,9 +1,10 @@
 // Shown before the test starts. The clock does not run until the candidate presses Start.
-function aiText({ aiQuestions, firstAiQuestion, questionCount }) {
+function aiText({ aiQuestions, aptitudeQuestions = 0, firstAiQuestion, questionCount }) {
   if (!aiQuestions) return "AI help is not available in this test.";
   if (firstAiQuestion === 1) return `AI Helper is available on all ${questionCount} questions.`;
-  const last = questionCount;
-  return `AI Helper is available on questions ${firstAiQuestion}–${last} (${aiQuestions} questions). Questions 1–${firstAiQuestion - 1} have no AI help.`;
+  const apt = aptitudeQuestions ? `Part 1: ${aptitudeQuestions} multiple-choice aptitude questions (no AI help). ` : "";
+  const noAiFrom = aptitudeQuestions + 1;
+  return `${apt}Part 2: questions ${noAiFrom}–${firstAiQuestion - 1} without AI help. Part 3: questions ${firstAiQuestion}–${questionCount} (${aiQuestions}) with the AI Helper.`;
 }
 
 function Fact({ label, children }) {

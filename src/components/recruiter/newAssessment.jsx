@@ -7,7 +7,7 @@ const inputClass =
 const interviewInputClass = inputClass + " interview-input";
 
 // Suggested length per interview type. SDE and Non-SDE are now 10 questions (5 without AI, then 5 with AI).
-const DEFAULT_MINUTES = { SDE: 90, "Non-SDE": 75, Aptitude: 30 };
+const DEFAULT_MINUTES = { SDE: 100, "Non-SDE": 85 }; // includes the aptitude section
 const MAX_QUESTIONS = 50;
 
 // Mirrors the server: the first ceil(n/2) slots have no AI help, the rest do. Seeded questions fill each
@@ -48,7 +48,7 @@ export default function NewAssessment(){
     setSequences([]);
     setSequenceId("");
     setCustoms({});
-    setQuestionCount(next === "Aptitude" ? "" : "10");
+    setQuestionCount("10");
     setError("");
     setLoadingSequences(true);
     if (!durationEdited) setDuration(DEFAULT_MINUTES[next]);
@@ -79,17 +79,23 @@ export default function NewAssessment(){
   }, [interviewType]);
 
   const selected = sequences.find((s) => s.id === sequenceId);
-  const isAptitude = interviewType === "Aptitude";
-  // Aptitude can't ask more than the sequence has; the other types can go further by writing their own questions.
-  const maxCount = isAptitude ? selected?.questions?.length ?? MAX_QUESTIONS : MAX_QUESTIONS;
+  const maxCount = MAX_QUESTIONS; // can go beyond the seeded questions by writing your own
   const count = Number(questionCount);
   const countValid = Number.isInteger(count) && count >= 1 && count <= maxCount;
 
-  // Aptitude: start from the whole sequence whenever a sequence is picked.
+  // Aptitude (multiple choice) is the first section of every interview: pick a bank and how many questions.
+  const [aptSets, setAptSets] = useState([]);
+  const [aptSetId, setAptSetId] = useState("");
+  const [aptCount, setAptCount] = useState("");
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync the count to the picked sequence
-    if (isAptitude && selected?.questions?.length) setQuestionCount(String(selected.questions.length));
-  }, [isAptitude, selected]);
+    api("/question-sequences?typeOfInterview=Aptitude")
+      .then((data) => {
+        setAptSets(data.sequences);
+        setAptSetId(data.sequences[0]?.id ?? "");
+      })
+      .catch((err) => setError(err.message));
+  }, []);
+  const aptCountValid = Number.isInteger(Number(aptCount)) && Number(aptCount) >= 1 && Number(aptCount) <= 30;
 
   async function createAssessment(e){
     e.preventDefault();
@@ -100,7 +106,7 @@ export default function NewAssessment(){
       return setError(`Number of questions must be a whole number from 1 to ${maxCount}`);
     }
     // Slots the sequence can't fill are always custom; replaced slots are the ones the recruiter chose.
-    const slots = isAptitude ? [] : buildSlots(selected?.questions ?? [], count);
+    const slots = buildSlots(selected?.questions ?? [], count);
     const customQuestions = slots.flatMap((slot, i) => {
       const c = customs[i] ?? (slot.prompt ? null : { prompt: "", guidance: "" });
       return c ? [{ index: i, prompt: c.prompt.trim(), guidance: (c.guidance ?? "").trim() || undefined }] : [];
@@ -110,6 +116,10 @@ export default function NewAssessment(){
       setLoading(false);
       return setError(`Write your question for Q${empty.index + 1}, or switch it back to the seeded one.`);
     }
+    if (!aptSetId || !aptCountValid) {
+      setLoading(false);
+      return setError("Pick an aptitude question set and a number of aptitude questions (1 to 30).");
+    }
     try {
       await api("/assessments", {
         method: "POST",
@@ -118,6 +128,8 @@ export default function NewAssessment(){
           questionSequenceId: sequenceId,
           durationMinutes: Number(duration),
           questionCount: count,
+          aptitudeSequenceId: aptSetId,
+          aptitudeCount: Number(aptCount),
           startsAt: startsAt ? new Date(startsAt).toISOString() : undefined,
           endsAt: endsAt ? new Date(endsAt).toISOString() : undefined,
           customQuestions: customQuestions.length ? customQuestions : undefined,
@@ -154,7 +166,7 @@ export default function NewAssessment(){
         </div>
 
         <div className="mt-8">
-          <div className={`mx-auto space-y-5 border-2 border-ink bg-cream-light p-6 shadow-hard ${interviewType === "Aptitude" ? "max-w-sm" : "max-w-2xl"}`}>
+          <div className={`mx-auto space-y-5 border-2 border-ink bg-cream-light p-6 shadow-hard max-w-2xl`}>
             <h2 className="font-display text-lg uppercase tracking-tight text-ink">New assessment</h2>
             <form className="space-y-4" onSubmit={createAssessment}>
               <label className="block space-y-1.5">
@@ -167,18 +179,31 @@ export default function NewAssessment(){
                 >
                   <option value="SDE">SDE</option>
                   <option value="Non-SDE">Non-SDE</option>
-                  <option value="Aptitude">Aptitude (multiple choice)</option>
                 </select>
               </label>
-              {interviewType !== "Aptitude" && (
-                <div className="space-y-1 border-2 border-dashed border-ink/40 bg-cream px-3 py-2 text-xs">
-                  <p className="font-bold uppercase tracking-wide text-ink">10 questions</p>
-                  <p className="text-ink-light">
-                    <span className="font-bold text-red">Q1&ndash;Q5: no AI help</span> (the Helper is locked on the server).{" "}
-                    <span className="font-bold text-blue">Q6&ndash;Q10: AI help enabled</span> and tracked.
-                  </p>
-                </div>
-              )}
+              <div className="space-y-1 border-2 border-dashed border-ink/40 bg-cream px-3 py-2 text-xs">
+                <p className="font-bold uppercase tracking-wide text-ink">Interview flow</p>
+                <p className="text-ink-light">
+                  <span className="font-bold text-ink">1. Aptitude</span> (multiple choice, auto-graded).{" "}
+                  <span className="font-bold text-red">2. Without AI help</span> (first half of the written questions, Helper locked on the server).{" "}
+                  <span className="font-bold text-blue">3. With AI help</span> (second half, Helper enabled and tracked).
+                </p>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <label className="col-span-2 block space-y-1.5">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Aptitude question set</span>
+                  <select className={inputClass} required value={aptSetId} onChange={(e) => setAptSetId(e.target.value)} disabled={aptSets.length === 0}>
+                    {aptSets.length === 0 && <option value="">No aptitude sets available (run npm run seed)</option>}
+                    {aptSets.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Aptitude questions</span>
+                  <input className={inputClass} type="number" min="1" max="30" required value={aptCount} onChange={(e) => setAptCount(e.target.value)} placeholder="e.g. 10" />
+                </label>
+              </div>
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Question sequence</span>
                 <select
@@ -192,7 +217,7 @@ export default function NewAssessment(){
                   disabled={loadingSequences || sequences.length === 0}
                 >
                   {sequences.length === 0 && (
-                    <option value="">{loadingSequences ? "Loading…" : interviewType === "Aptitude" ? "No sequences available" : "No 5 + 5 sequences available (run npm run seed)"}</option>
+                    <option value="">{loadingSequences ? "Loading…" : "No 5 + 5 sequences available (run npm run seed)"}</option>
                   )}
                   {sequences.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
@@ -202,7 +227,7 @@ export default function NewAssessment(){
 
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
-                  Number of questions{isAptitude && selected?.questions ? ` (max ${maxCount})` : ""}
+                  Number of written questions (without + with AI)
                 </span>
                 <input
                   className={inputClass}
@@ -216,7 +241,7 @@ export default function NewAssessment(){
                 />
               </label>
 
-              {!isAptitude && selected?.questions && countValid && (
+              {selected?.questions && countValid && (
                 <QuestionSlots questions={selected.questions} count={count} customs={customs} setCustoms={setCustoms} />
               )}
 
@@ -259,7 +284,7 @@ export default function NewAssessment(){
                 <button
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold uppercase tracking-wide disabled:cursor-not-allowed disabled:opacity-40 button-brutal border-2 border-ink bg-red text-cream hover:bg-ink "
                   type="submit"
-                  disabled={loading || loadingSequences || !sequenceId}
+                  disabled={loading || loadingSequences || !sequenceId || !aptSetId}
                 >
                   Create assessment
                 </button>
