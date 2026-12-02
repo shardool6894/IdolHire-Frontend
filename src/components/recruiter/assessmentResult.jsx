@@ -42,11 +42,12 @@ export default function AssessmentResult() {
 
   const onBack = () => navigate("/recruiter/assessments");
 
-  async function downloadCsv() {
-    setDownloading(true);
+  async function downloadCsv(kind = "results") {
+    setDownloading(kind);
     setError("");
+    const file = { results: "results", "ai-interactions": "ai-interactions", coding: "coding" }[kind];
     try {
-      await downloadFile(`/assessments/${id}/results.csv`, `results-${assessment?.token ?? id}.csv`);
+      await downloadFile(`/assessments/${id}/${file}.csv`, `${file}-${assessment?.token ?? id}.csv`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -102,14 +103,25 @@ export default function AssessmentResult() {
               Token {assessment?.token ?? "—"} · {assessment ? `${assessment.durationMinutes} min` : "—"}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={downloadCsv}
-            disabled={downloading || loading || rows.length === 0}
-            className="button-brutal border-[3px] border-ink bg-red px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {downloading ? "Preparing..." : "Download results (CSV)"}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            {[
+              ["results", "Results (CSV)", true],
+              ["ai-interactions", "AI interactions (CSV)", true],
+              ["coding", "Coding data (CSV)", assessment?.typeOfInterview === "SDE"],
+            ]
+              .filter(([, , show]) => show)
+              .map(([kind, label], i) => (
+                <button
+                  key={kind}
+                  type="button"
+                  onClick={() => downloadCsv(kind)}
+                  disabled={!!downloading || loading || rows.length === 0}
+                  className={`button-brutal border-[3px] border-ink px-5 py-2.5 text-xs font-bold uppercase tracking-wide hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 ${i === 0 ? "bg-red text-cream" : "bg-cream-light text-ink"}`}
+                >
+                  {downloading === kind ? "Preparing..." : label}
+                </button>
+              ))}
+          </div>
         </div>
 
         <div className="overflow-hidden border-[3px] border-ink bg-cream-light shadow-hard-lg">

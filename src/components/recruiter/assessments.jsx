@@ -156,6 +156,13 @@ export default function AssessmentsUI() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => navigate(`/recruiter/assessments/${assessment.id}/comparison`)}
+                  className="button-brutal border-[3px] border-ink bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+                >
+                  AI vs No-AI
+                </button>
+                <button
+                  type="button"
                   onClick={() => navigate(`/recruiter/assessments/${assessment.id}/monitor`)}
                   className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink"
                 >
