@@ -123,6 +123,8 @@ function EndWarning({ expiresAt, serverNow }) {
 }
 
 const MAX_ANSWER_CHARS = 4000;
+const MAX_DESIGN_CHARS = 8000;
+const DESIGN_HINT = "Suggested structure:\n1. Requirements and assumptions (scale, read/write ratio)\n2. API\n3. Data model and storage\n4. High-level design and data flow\n5. Scaling, caching, failure handling\n6. Trade-offs and what you would do next\n\nIt can't be changed once submitted.";
 const MAX_QUESTION_CHARS = 500;
 // SDE answers are submitted as a fenced code block, so leave room for the fences and language name.
 const MAX_CODE_CHARS = MAX_ANSWER_CHARS - 20;
@@ -173,6 +175,11 @@ function Test({ session, isSDE, onFinished }) {
   // The server is the authority (it returns 403 for AI calls on no-AI questions); this just keeps the UI in step.
   const aiAllowed = Boolean(questions[current]?.aiAllowed);
   const isMcq = Array.isArray(questions[current]?.options);
+  const kind = questions[current]?.kind;
+  const isCode = kind === "code" && !isMcq;
+  const maxChars = kind === "design" ? MAX_DESIGN_CHARS : MAX_ANSWER_CHARS;
+  const [testRes, setTestRes] = useState(null);
+  const [testing, setTesting] = useState(false);
   const helperLocked = !aiAllowed || locked; // permanently off on no-AI questions, otherwise locked once the candidate is ready
 
   // Countdown runs off the server's expiry time, corrected for this browser's clock drift.
@@ -248,6 +255,21 @@ function Test({ session, isSDE, onFinished }) {
   }
 
 
+  async function runTests() {
+    if (!draft.trim() || testing) return;
+    setTesting(true);
+    setTestRes(null);
+    setOutput("");
+    try {
+      setTestRes(await api(`/attempts/${attempt.id}/run-tests`, { method: "POST", body: { language, code: draft } }));
+    } catch (err) {
+      setOutput(err.message);
+      setOutputFailed(true);
+    } finally {
+      setTesting(false);
+    }
+  }
+
   async function askHelper(e) {
     e.preventDefault();
     const text = question.trim();
@@ -283,7 +305,7 @@ function Test({ session, isSDE, onFinished }) {
   async function submitAnswer() {
     const code = isMcq ? String(selected ?? "") : draft.trim();
     if (!code) return;
-    const text = isSDE && !isMcq ? "```" + language + "\n" + code + "\n```" : code;
+    const text = isCode ? "```" + language + "\n" + code + "\n```" : code;
     setBusy(true);
     setError("");
     try {
@@ -295,7 +317,7 @@ function Test({ session, isSDE, onFinished }) {
       setQuestion("");
       setDraft("");
       setSelected(null);
-      setOutput("");
+      setOutput(""); setTestRes(null);
       setOutputFailed(false);
     } catch (err) {
       setError(err.message);
@@ -316,7 +338,7 @@ function Test({ session, isSDE, onFinished }) {
       setMessages([]);
       setQuestion("");
       setDraft("");
-      setOutput("");
+      setOutput(""); setTestRes(null);
       setOutputFailed(false);
     } catch (err) {
       setError(err.message);
@@ -539,7 +561,7 @@ function Test({ session, isSDE, onFinished }) {
             </div>
           )}
 
-          {isSDE && !isMcq && (
+          {isCode && (
             <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-bold uppercase tracking-wide text-ink">Your solution</span>
@@ -561,6 +583,20 @@ function Test({ session, isSDE, onFinished }) {
                   Java: put your code in <code className="font-mono">public class Main</code>.
                 </p>
               )}
+              {questions[current]?.samples?.length > 0 && (
+                <div className="space-y-2 border-2 border-ink/30 bg-cream p-3">
+                  <span className="block font-mono text-[10px] uppercase tracking-widest text-ink-light">
+                    Read input from stdin, print to stdout &middot; time limit {questions[current].timeLimitMs ?? 2000} ms
+                    {questions[current].hiddenTests > 0 ? ` · ${questions[current].hiddenTests} hidden tests run on submit` : ""}
+                  </span>
+                  {questions[current].samples.map((sm, i) => (
+                    <div key={i} className="grid grid-cols-2 gap-3 font-mono text-xs text-ink">
+                      <div><b>Sample input {i + 1}</b><pre className="max-h-24 overflow-auto whitespace-pre-wrap">{sm.input}</pre></div>
+                      <div><b>Expected output</b><pre className="max-h-24 overflow-auto whitespace-pre-wrap">{sm.expected}</pre></div>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="overflow-hidden border-2 border-ink">
                 <CodeEditor value={draft} onChange={setDraft} language={language} />
               </div>
@@ -573,6 +609,16 @@ function Test({ session, isSDE, onFinished }) {
                 >
                   {running ? "Running..." : "Run code"}
                 </button>
+                {questions[current]?.samples?.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={runTests}
+                    disabled={testing || !draft.trim()}
+                    className="button-brutal border-2 border-ink bg-blue px-5 py-2 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {testing ? "Testing..." : "Run sample tests"}
+                  </button>
+                )}
                 <p className={`font-mono text-xs ${draft.length > MAX_CODE_CHARS ? "font-bold text-red" : "text-ink-light"}`}>
                   {draft.length}/{MAX_CODE_CHARS}
                 </p>
@@ -583,6 +629,18 @@ function Test({ session, isSDE, onFinished }) {
                   {output || "Run your code to see its output here."}
                 </pre>
               </div>
+              {testRes && (
+                <div className="space-y-1 border-2 border-ink/30 bg-cream p-3 font-mono text-xs">
+                  <p className="text-sm font-bold text-ink">{testRes.passed}/{testRes.total} sample tests passed</p>
+                  {testRes.results.map((r, i) => (
+                    <div key={i}>
+                      <span className={r.ok ? "text-blue" : "text-red"}>Case {i + 1}: {r.ok ? "Passed" : r.status}</span>
+                      {r.timeMs != null && <span className="text-ink-light"> &middot; {r.timeMs} ms</span>}
+                      {!r.ok && <pre className="whitespace-pre-wrap text-ink">{r.error || `Got: ${r.got}`}</pre>}
+                    </div>
+                  ))}
+                </div>
+              )}
               <p className="text-sm text-ink-light">
                 {aiAllowed ? "Submitting is final, and the Helper locks for the rest of this stage." : "Submitting is final."}
               </p>
@@ -600,23 +658,23 @@ function Test({ session, isSDE, onFinished }) {
           )}
 
           {/* Written answer (only once the Helper is locked) */}
-          {!isSDE && !isMcq && helperLocked && (
+          {!isCode && !isMcq && helperLocked && (
             <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
               <label htmlFor="answer" className="block text-sm font-bold uppercase tracking-wide text-ink">
                 Your answer
               </label>
               <textarea
                 id="answer"
-                rows={8}
-                maxLength={MAX_ANSWER_CHARS}
+                rows={kind === "design" ? 18 : 8}
+                maxLength={maxChars}
                 autoFocus
                 className="w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30"
-                placeholder="Write your answer here. It can't be changed once submitted."
+                placeholder={kind === "design" ? DESIGN_HINT : "Write your answer here. It can't be changed once submitted."}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
               />
               <p className="text-right font-mono text-xs text-ink-light">
-                {draft.length}/{MAX_ANSWER_CHARS}
+                {draft.length}/{maxChars}
               </p>
               {busy && <p className="text-sm text-ink-light">Saving and grading your answer...</p>}
               {errorLine}
