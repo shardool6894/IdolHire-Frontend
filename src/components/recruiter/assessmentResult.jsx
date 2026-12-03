@@ -42,11 +42,12 @@ export default function AssessmentResult() {
 
   const onBack = () => navigate("/recruiter/assessments");
 
-  async function downloadCsv() {
-    setDownloading(true);
+  async function downloadCsv(kind = "results") {
+    setDownloading(kind);
     setError("");
+    const file = { results: "results", "ai-interactions": "ai-interactions", coding: "coding" }[kind];
     try {
-      await downloadFile(`/assessments/${id}/results.csv`, `results-${assessment?.token ?? id}.csv`);
+      await downloadFile(`/assessments/${id}/${file}.csv`, `${file}-${assessment?.token ?? id}.csv`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -102,14 +103,25 @@ export default function AssessmentResult() {
               Token {assessment?.token ?? "—"} · {assessment ? `${assessment.durationMinutes} min` : "—"}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={downloadCsv}
-            disabled={downloading || loading || rows.length === 0}
-            className="button-brutal border-[3px] border-ink bg-red px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {downloading ? "Preparing..." : "Download results (CSV)"}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            {[
+              ["results", "Results (CSV)", true],
+              ["ai-interactions", "AI interactions (CSV)", true],
+              ["coding", "Coding data (CSV)", assessment?.typeOfInterview === "SDE"],
+            ]
+              .filter(([, , show]) => show)
+              .map(([kind, label], i) => (
+                <button
+                  key={kind}
+                  type="button"
+                  onClick={() => downloadCsv(kind)}
+                  disabled={!!downloading || loading || rows.length === 0}
+                  className={`button-brutal border-[3px] border-ink px-5 py-2.5 text-xs font-bold uppercase tracking-wide hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 ${i === 0 ? "bg-red text-cream" : "bg-cream-light text-ink"}`}
+                >
+                  {downloading === kind ? "Preparing..." : label}
+                </button>
+              ))}
+          </div>
         </div>
 
         <div className="overflow-hidden border-[3px] border-ink bg-cream-light shadow-hard-lg">
@@ -326,10 +338,35 @@ function ResultRow({ assessmentId, row }) {
                 <p className="whitespace-pre-wrap border-2 border-blue/50 bg-blue/5 px-3 py-2 text-sm">{r.answer}</p>
               )}
 
+              {r.coding?.result && (
+                <div className="space-y-2 border-2 border-ink/20 bg-cream px-3 py-2">
+                  <p className="font-mono text-xs uppercase tracking-widest text-ink-light">
+                    Test cases: {r.coding.result.passed}/{r.coding.result.total} passed ({r.coding.result.language}) &middot; {r.coding.sampleCount} sample,{" "}
+                    {r.coding.hiddenCount} hidden
+                  </p>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {r.coding.result.cases.map((c) => (
+                      <li
+                        key={c.index}
+                        title={`${c.sample ? "Sample" : "Hidden"} ${c.index + 1}: ${c.verdict.replace("_", " ")}${c.timeMs != null ? `, ${c.timeMs} ms` : ""}`}
+                        className={`flex h-7 min-w-7 items-center justify-center border-2 px-1 font-mono text-[11px] font-bold ${
+                          c.verdict === "passed" ? "border-blue bg-blue/10 text-blue" : "border-red bg-red/10 text-red"
+                        }`}
+                      >
+                        {c.index + 1}
+                      </li>
+                    ))}
+                  </ul>
+                  {r.coding.result.compileError && (
+                    <pre className="max-h-32 overflow-auto whitespace-pre-wrap font-mono text-xs text-red">{r.coding.result.compileError}</pre>
+                  )}
+                </div>
+              )}
+
               {(r.answer !== null || r.skipped) && (
                 <p className="whitespace-pre-wrap text-sm">
                   <span className="mr-2 font-mono text-xs uppercase tracking-widest text-ink-light">
-                    {r.autoGraded ? "Auto score" : "AI score"} {r.score == null ? "not graded" : `${r.score}/${r.maxScore ?? 5}`}
+                    {r.autoGraded || r.coding ? "Auto score" : "AI score"} {r.score == null ? "not graded" : `${r.score}/${r.maxScore ?? 5}`}
                   </span>
                   {r.rationale}
                 </p>

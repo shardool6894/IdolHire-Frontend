@@ -22,8 +22,8 @@ function buildSlots(questions, count) {
   });
 }
 
-export default function NewAssessment(){
-  const navigate = useNavigate()
+export default function NewAssessment() {
+  const navigate = useNavigate();
 
   const [sequences, setSequences] = useState([]);
   const [interviewType, setInterviewType] = useState("SDE");
@@ -65,6 +65,9 @@ export default function NewAssessment(){
         if (ignore) return;
         setSequences(data.sequences);
         setSequenceId(data.sequences[0]?.id ?? ""); // blank if none exist for this type
+        if (data.sequences[0]?.questions) {
+          setQuestionCount(String(Math.min(MAX_QUESTIONS, data.sequences[0].questions.length)));
+        }
       })
       .catch((err) => {
         if (!ignore) setError(err.message);
@@ -97,7 +100,7 @@ export default function NewAssessment(){
   }, []);
   const aptCountValid = Number.isInteger(Number(aptCount)) && Number(aptCount) >= 1 && Number(aptCount) <= 30;
 
-  async function createAssessment(e){
+  async function createAssessment(e) {
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -213,6 +216,10 @@ export default function NewAssessment(){
                   onChange={(e) => {
                     setSequenceId(e.target.value);
                     setCustoms({});
+                    const next = sequences.find((x) => x.id === e.target.value);
+                    if (next?.questions) {
+                      setQuestionCount(String(Math.min(MAX_QUESTIONS, next.questions.length)));
+                    }
                   }}
                   disabled={loadingSequences || sequences.length === 0}
                 >
@@ -291,7 +298,9 @@ export default function NewAssessment(){
                 <button
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold uppercase tracking-wide disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-150 border-2 border-transparent bg-transparent text-ink-light hover:text-ink "
                   type="button"
-                  onClick={()=>{navigate("/recruiter/assessments")}}
+                  onClick={() => {
+                    navigate("/recruiter/assessments");
+                  }}
                 >
                   Cancel
                 </button>

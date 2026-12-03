@@ -113,13 +113,22 @@ export default function AssessmentDashboard() {
               {updatedAt ? ` \u00b7 updated ${updatedAt.toLocaleTimeString()}` : ""}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate(`/recruiter/assessments/${id}`)}
-            className="button-brutal border-[3px] border-ink bg-cream-light px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
-          >
-            View results
-          </button>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => navigate(`/recruiter/assessments/${id}/comparison`)}
+              className="button-brutal border-[3px] border-ink bg-cream-light px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+            >
+              AI vs No-AI
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(`/recruiter/assessments/${id}`)}
+              className="button-brutal border-[3px] border-ink bg-cream-light px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+            >
+              View results
+            </button>
+          </div>
         </div>
 
         {error && <p className="pb-4 text-sm font-semibold text-red">{error}</p>}
