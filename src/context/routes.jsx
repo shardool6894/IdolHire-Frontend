@@ -1,19 +1,32 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Homepage from "../components/homepage.jsx";
 import RecruiterLoginPage from "../components/recruiter/login-page.jsx";
 import CandidateLoginPage from "../components/candidate/login-page.jsx";
-import AssessmentsUI from "../components/recruiter/assessments.jsx"
-import NewAssessment from "../components/recruiter/newAssessment.jsx"
-import AssessmentResult from "../components/recruiter/assessmentResult.jsx"
-import AssessmentDashboard from "../components/recruiter/assessmentDashboard.jsx"
-import AiComparison from "../components/recruiter/aiComparison.jsx"
 import RecruiterLayout from "../components/recruiter/RecruiterLayout.jsx"
 import CandidateLayout from "../components/candidate/CandidateLayout.jsx"
-import JoinAssessment from "../components/candidate/joinAssessment.jsx"
-import AssessmentTest from "../components/candidate/assessmentTest.jsx"
+
+// Pages load on demand. The test page pulls in the code editor, so candidates only download it when they
+// start a test, and the recruiter pages are never sent to candidates at all.
+const AssessmentsUI = lazy(() => import("../components/recruiter/assessments.jsx"));
+const NewAssessment = lazy(() => import("../components/recruiter/newAssessment.jsx"));
+const AssessmentResult = lazy(() => import("../components/recruiter/assessmentResult.jsx"));
+const AssessmentDashboard = lazy(() => import("../components/recruiter/assessmentDashboard.jsx"));
+const AiComparison = lazy(() => import("../components/recruiter/aiComparison.jsx"));
+const JoinAssessment = lazy(() => import("../components/candidate/joinAssessment.jsx"));
+const AssessmentTest = lazy(() => import("../components/candidate/assessmentTest.jsx"));
+
+function PageLoading() {
+  return (
+    <p role="status" aria-live="polite" className="p-8 font-mono text-xs uppercase tracking-widest text-ink-light">
+      Loading...
+    </p>
+  );
+}
 
 export default function AppRoutes() {
   return (
+    <Suspense fallback={<PageLoading />}>
     <Routes>
       <Route path="/" element={<Homepage />} />
       <Route path="/recruiter/auth" element={<RecruiterLoginPage />} />
@@ -31,5 +44,6 @@ export default function AppRoutes() {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
