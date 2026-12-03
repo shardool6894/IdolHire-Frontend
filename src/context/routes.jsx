@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Homepage from "../components/homepage.jsx";
 import RecruiterLoginPage from "../components/recruiter/login-page.jsx";
 import CandidateLoginPage from "../components/candidate/login-page.jsx";
+import ResetPassword from "../components/resetPassword.jsx";
 import RecruiterLayout from "../components/recruiter/RecruiterLayout.jsx"
 import CandidateLayout from "../components/candidate/CandidateLayout.jsx"
 
@@ -30,6 +31,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<Homepage />} />
       <Route path="/recruiter/auth" element={<RecruiterLoginPage />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/candidate/auth" element={<CandidateLoginPage />} />
       <Route element={<RecruiterLayout />}>
         <Route path="/recruiter/assessments" element={<AssessmentsUI />} />

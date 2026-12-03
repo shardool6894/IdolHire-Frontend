@@ -12,12 +12,13 @@ const inputClass =
 
 export default function RecruiterLoginPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState("login"); // "login" | "signup"
+  const [mode, setMode] = useState("login"); // "login" | "signup" | "forgot"
   const [name, setName] = useState(""); // signup only
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
 
@@ -37,6 +38,21 @@ export default function RecruiterLoginPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
+    setNotice(null);
+
+    if (mode === "forgot") {
+      setLoading(true);
+      try {
+        // Same answer whether or not the email has an account.
+        const data = await api("/auth/forgot-password", { method: "POST", body: { email } });
+        setNotice(data.message);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     if (mode === "signup" && !name.trim()) {
       setError("Enter your name");
@@ -54,6 +70,12 @@ export default function RecruiterLoginPage() {
         method: "POST",
         body: mode === "login" ? { email, password, role: ROLE } : { name: name.trim(), email, password, role: ROLE },
       });
+      if (!data.user) {
+        // Registration answers generically so it can't be used to discover which emails have accounts.
+        setMode("login");
+        setError(data.message || "Account created. Please sign in.");
+        return;
+      }
       onAuthenticated(data.user);
     } catch (err) {
       setError(err.message);
@@ -74,6 +96,7 @@ export default function RecruiterLoginPage() {
 
   function toggleMode() {
     setError(null);
+    setNotice(null);
     setMode((m) => (m === "login" ? "signup" : "login"));
   }
 
@@ -112,10 +135,15 @@ export default function RecruiterLoginPage() {
               <>
                 <div className="space-y-1">
                   <h2 className="font-display text-lg uppercase tracking-tight text-ink">
-                    {mode === "login" ? "Log in" : "Create your account"}
+                    {mode === "login" ? "Log in" : mode === "forgot" ? "Reset password" : "Create your account"}
                   </h2>
                   <p className="text-sm text-ink-light">Recruiter account</p>
                 </div>
+
+                {mode === "forgot" && !notice && (
+                  <p className="text-sm text-ink-light">Enter your email and we'll send you a link to set a new password.</p>
+                )}
+                {notice && <div className="border-2 border-ink bg-blue/10 px-4 py-3 text-sm text-ink">{notice}</div>}
 
                 {error && (
                   <div className="border-2 border-red bg-red/10 px-4 py-3 text-sm text-red-dark">
@@ -155,6 +183,7 @@ export default function RecruiterLoginPage() {
                     />
                   </label>
 
+                  {mode !== "forgot" && (
                   <label className="block space-y-1.5">
                     <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
                       Password
@@ -170,21 +199,31 @@ export default function RecruiterLoginPage() {
                       onChange={(e) => setPassword(e.target.value)}
                     />
                   </label>
+                  )}
 
                   <button
                     type="submit"
                     disabled={loading}
                     className="button-brutal inline-flex w-full items-center justify-center gap-2 border-2 border-ink bg-red px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {loading ? "Working..." : mode === "login" ? "Log in" : "Sign up"}
+                    {loading ? "Working..." : mode === "login" ? "Log in" : mode === "forgot" ? "Send reset link" : "Sign up"}
                   </button>
                 </form>
+                {mode === "login" && (
+                  <button
+                    type="button"
+                    onClick={() => { setError(null); setNotice(null); setMode("forgot"); }}
+                    className="block text-sm text-ink-light transition-colors hover:text-red"
+                  >
+                    Forgot password?
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={toggleMode}
                   className="text-sm text-ink-light transition-colors hover:text-red"
                 >
-                  {mode === "login" ? "Need an account? Sign up" : "Already have an account? Log in"}
+                  {mode === "login" ? "Need an account? Sign up" : mode === "forgot" ? "Back to log in" : "Already have an account? Log in"}
                 </button>
 
                 {/* Divider */}
