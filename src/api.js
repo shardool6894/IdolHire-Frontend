@@ -1,3 +1,7 @@
+// Production builds must say where the API is; only dev falls back to localhost.
+if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
+  throw new Error("VITE_API_URL is not set. Set it (e.g. https://api.example.com/api) before building for production.");
+}
 export const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 
 export async function api(path, { method = "GET", body } = {}) {

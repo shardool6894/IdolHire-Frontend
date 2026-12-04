@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { GoogleLogin } from "@react-oauth/google";
+import GoogleButton from "../../components/GoogleButton.jsx"; // adjust path if needed
 import { api } from "../../api.js";
 
 const ROLE = "candidate";
@@ -84,6 +84,7 @@ export default function CandidateLoginPage() {
     }
   }
 
+  // GoogleButton keeps the latest handlers in a ref, so this doesn't need to be memoized.
   async function handleGoogle(response) {
     setError(null);
     try {
@@ -182,21 +183,21 @@ export default function CandidateLoginPage() {
                   </label>
 
                   {mode !== "forgot" && (
-                  <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
-                      Password
-                    </span>
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      maxLength={72}
-                      autoComplete={mode === "login" ? "current-password" : "new-password"}
-                      className={inputClass}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
+                        Password
+                      </span>
+                      <input
+                        type="password"
+                        required
+                        minLength={8}
+                        maxLength={72}
+                        autoComplete={mode === "login" ? "current-password" : "new-password"}
+                        className={inputClass}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                    </label>
                   )}
 
                   <button
@@ -232,10 +233,9 @@ export default function CandidateLoginPage() {
                 </div>
 
                 <div className="flex justify-center">
-                  <GoogleLogin
+                  <GoogleButton
                     onSuccess={handleGoogle}
                     onError={() => setError("Google sign-in failed. Please try again.")}
-                    text={"continue_with"}
                   />
                 </div>
               </>
