@@ -238,8 +238,12 @@ function Test({ session, isSDE, onFinished }) {
     setOutputFailed(false);
     setOutput("Running...");
     try {
+      const started = performance.now();
       const res = await api("/sandbox/execute", { method: "POST", body: { language, code: draft } });
-      setOutput(res.output || "(no output)");
+      const secs = ((performance.now() - started) / 1000).toFixed(1);
+      setOutput(`${res.output || "(no output)"}
+
+Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeMs} ms)` : ""}`);
       setOutputFailed(Boolean(res.error));
     } catch (err) {
       setOutput(err.message);
@@ -408,7 +412,7 @@ function Test({ session, isSDE, onFinished }) {
       </div>
       )}
 
-      {done && <SubmittedSummary results={results} />}
+      {done && <SubmittedSummary results={results} attemptId={attempt.id} />}
 
       {finalizing && (
         <div className="space-y-5 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">

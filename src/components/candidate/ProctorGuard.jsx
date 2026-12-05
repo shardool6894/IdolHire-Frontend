@@ -182,9 +182,18 @@ export default function ProctorGuard({ attemptId, onSessionLost }) {
 
   // Heartbeat keeps this session marked active (so a second login is refused) and detects replaced sessions.
   useEffect(() => {
-    const beat = () => api("/auth/me").catch((err) => err.status === 401 && onSessionLost?.());
-    const t = window.setInterval(beat, 30000);
-    return () => window.clearInterval(t);
+    // 40-50 s with jitter: the session counts as idle after 2 minutes, and thousands of candidates must not ping together.
+    let timer;
+    const schedule = () => {
+      timer = window.setTimeout(beat, 40000 + Math.random() * 10000);
+    };
+    const beat = () => {
+      api("/auth/heartbeat", { method: "POST" })
+        .catch((err) => err.status === 401 && onSessionLost?.())
+        .finally(schedule);
+    };
+    schedule();
+    return () => window.clearTimeout(timer);
   }, [onSessionLost]);
 
   if (!warning) return null;

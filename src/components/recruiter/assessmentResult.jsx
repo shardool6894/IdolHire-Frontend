@@ -18,6 +18,7 @@ const partLabels = (breakdown) => {
   };
 };
 
+const PAGE_SIZE = 50; // the server sends one page at a time
 const STATUS_LABELS = { complete: "Complete", in_progress: "In progress", expired: "Time expired" };
 
 export default function AssessmentResult() {
@@ -26,19 +27,26 @@ export default function AssessmentResult() {
   const navigate = useNavigate();
   const [assessment, setAssessment] = useState(null);
   const [rows, setRows] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
-    api(`/assessments/${id}/results`)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- show the loading state for each page
+    setLoading(true);
+    api(`/assessments/${id}/results?page=${page}&limit=${PAGE_SIZE}`)
       .then((data) => {
         setAssessment(data.assessment);
         setRows(data.results);
+        setTotal(data.total);
+        setPages(data.pages);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, page]);
 
   const onBack = () => navigate("/recruiter/assessments");
 
@@ -115,7 +123,7 @@ export default function AssessmentResult() {
                   key={kind}
                   type="button"
                   onClick={() => downloadCsv(kind)}
-                  disabled={!!downloading || loading || rows.length === 0}
+                  disabled={!!downloading || loading || total === 0}
                   className={`button-brutal border-[3px] border-ink px-5 py-2.5 text-xs font-bold uppercase tracking-wide hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 ${i === 0 ? "bg-red text-cream" : "bg-cream-light text-ink"}`}
                 >
                   {downloading === kind ? "Preparing..." : label}
@@ -142,6 +150,34 @@ export default function AssessmentResult() {
           {rows.map((row) => (
             <ResultRow key={row.id} assessmentId={id} row={row} />
           ))}
+          {pages > 1 && (
+            <div className="flex items-center justify-between gap-4 border-t-2 border-ink bg-cream-dark px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink-light">
+              <span>
+                {(page - 1) * PAGE_SIZE + 1}&ndash;{Math.min(page * PAGE_SIZE, total)} of {total}
+              </span>
+              <span className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={loading || page <= 1}
+                  className="border-2 border-ink px-3 py-1 font-bold text-ink hover:bg-ink hover:text-cream-light disabled:opacity-40"
+                >
+                  Prev
+                </button>
+                <span>
+                  Page {page} / {pages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.min(pages, p + 1))}
+                  disabled={loading || page >= pages}
+                  className="border-2 border-ink px-3 py-1 font-bold text-ink hover:bg-ink hover:text-cream-light disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

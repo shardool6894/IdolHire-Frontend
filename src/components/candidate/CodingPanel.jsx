@@ -24,6 +24,10 @@ function writeSaved(key, value) {
   }
 }
 
+// What the candidate actually waited (queue + compile + run + network). The runner's own per-case time only
+// counts the program, so it is a few milliseconds even when the whole run took seconds.
+const formatElapsed = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
+
 const PASSED = "border-blue bg-blue/10 text-blue";
 const FAILED = "border-red bg-red/10 text-red";
 
@@ -36,7 +40,7 @@ function CaseRow({ c }) {
           {c.sample ? `Sample ${c.index + 1}` : `Hidden ${c.index + 1}`}
         </span>
         <span className={`border-2 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest ${ok ? PASSED : FAILED}`}>{c.label}</span>
-        {Number.isFinite(c.timeMs) && <span className="font-mono text-xs text-ink-light">{c.timeMs} ms</span>}
+        {Number.isFinite(c.timeMs) && <span className="font-mono text-xs text-ink-light">{c.timeMs} ms program time</span>}
       </div>
       {c.sample && !ok && (
         <div className="grid gap-2 border-t-2 border-ink/10 p-3 text-xs sm:grid-cols-3">
@@ -95,11 +99,14 @@ export default function CodingPanel({ attemptId, stage, coding, busy, error, isL
     if (running || !code.trim() || tooLong) return;
     setRunning(true);
     setRunError("");
+    const started = performance.now();
     try {
       if (tab === "samples") {
-        setResult(await api(`/attempts/${attemptId}/run-tests`, { method: "POST", body: { language, code } }));
+        const res = await api(`/attempts/${attemptId}/run-tests`, { method: "POST", body: { language, code } });
+        setResult({ ...res, elapsedMs: performance.now() - started });
       } else {
-        setCustomOut(await api("/sandbox/execute", { method: "POST", body: { language, code, stdin } }));
+        const res = await api("/sandbox/execute", { method: "POST", body: { language, code, stdin } });
+        setCustomOut({ ...res, elapsedMs: performance.now() - started });
       }
     } catch (err) {
       setRunError(err.message);
@@ -220,6 +227,7 @@ export default function CodingPanel({ attemptId, stage, coding, busy, error, isL
           <div className="space-y-2" aria-live="polite">
             <p className={`font-mono text-sm font-bold ${result.passed === result.total ? "text-blue" : "text-red"}`}>
               {result.compileError ? "Compilation error" : `Sample tests: ${result.passed}/${result.total} passed`}
+              {Number.isFinite(result.elapsedMs) && <span className="ml-2 font-normal text-ink-light">(ran in {formatElapsed(result.elapsedMs)})</span>}
             </p>
             {result.compileError ? (
               <pre className="max-h-48 overflow-auto whitespace-pre-wrap border-2 border-red/40 bg-red/5 p-3 font-mono text-xs text-red">
@@ -242,6 +250,9 @@ export default function CodingPanel({ attemptId, stage, coding, busy, error, isL
             }`}
           >
             {customOut.output || "(no output)"}
+            {Number.isFinite(customOut.elapsedMs) && `
+
+Finished in ${formatElapsed(customOut.elapsedMs)}${Number.isFinite(customOut.timeMs) ? ` (program time ${customOut.timeMs} ms)` : ""}`}
           </pre>
         )}
       </div>

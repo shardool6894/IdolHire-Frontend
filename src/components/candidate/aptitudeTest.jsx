@@ -168,7 +168,7 @@ export default function AptitudeTest({ session, onFinished }) {
       </div>
       )}
 
-      {done && <SubmittedSummary results={results} showAiUsage={false} />}
+      {done && <SubmittedSummary results={results} attemptId={attempt.id} showAiUsage={false} />}
 
       {finalizing && (
         <div className="space-y-5 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">

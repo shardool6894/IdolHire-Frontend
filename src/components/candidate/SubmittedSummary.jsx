@@ -1,5 +1,11 @@
 // What a candidate sees once the test is submitted: a short summary only. No questions, answers or
 // per-question scores.
+import { useEffect, useState } from "react";
+import { api } from "../../api.js";
+
+const POLL_MS = 4000;
+const POLL_GIVE_UP_MS = 5 * 60 * 1000;
+
 function Section({ title, children }) {
   return (
     <div className="space-y-2">
@@ -9,7 +15,38 @@ function Section({ title, children }) {
   );
 }
 
-export default function SubmittedSummary({ results, showAiUsage = true }) {
+export default function SubmittedSummary({ results: submitted, attemptId, showAiUsage = true }) {
+  // AI feedback can take a while (provider rate limits), so submit answers first and this fetches the rest.
+  const [fetched, setFetched] = useState(null);
+  const [gaveUp, setGaveUp] = useState(false);
+  const results = fetched ?? submitted;
+  const waiting = Boolean(attemptId) && !results?.overallFeedback && !gaveUp;
+
+  useEffect(() => {
+    if (!waiting) return undefined;
+    let stopped = false;
+    let timer;
+    const deadline = Date.now() + POLL_GIVE_UP_MS;
+    const poll = async () => {
+      try {
+        const data = await api(`/attempts/${attemptId}/summary`);
+        if (stopped) return;
+        setFetched(data.results);
+        if (data.ready) return;
+      } catch {
+        /* try again on the next tick */
+      }
+      if (stopped) return;
+      if (Date.now() > deadline) setGaveUp(true);
+      else timer = window.setTimeout(poll, POLL_MS);
+    };
+    timer = window.setTimeout(poll, POLL_MS);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [waiting, attemptId]);
+
   const flags = results?.flags;
   const usage = results?.aiUsage;
   return (
@@ -21,7 +58,7 @@ export default function SubmittedSummary({ results, showAiUsage = true }) {
 
       <Section title="Overall performance">
         <p className="whitespace-pre-wrap text-sm leading-relaxed">
-          {results?.overallFeedback || "Feedback isn’t available yet."}
+          {results?.overallFeedback || (waiting ? "Your feedback is being prepared. It will appear here in a moment." : "Feedback isn’t available yet.")}
         </p>
       </Section>
 

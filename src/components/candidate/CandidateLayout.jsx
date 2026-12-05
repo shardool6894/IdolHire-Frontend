@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
-import { api } from "../../api.js";
+import { api, OTHER_TAB_EVENT, releaseTab } from "../../api.js";
 
 // Wraps every /candidate/* page except login: checks the session once, sends
 // logged-out (or wrong-role) visitors to the login page, and draws the shared
@@ -10,6 +10,7 @@ export default function CandidateLayout() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const [serverError, setServerError] = useState("");
+  const [otherTab, setOtherTab] = useState(false);
 
   useEffect(() => {
     api("/auth/me")
@@ -21,6 +22,17 @@ export default function CandidateLayout() {
       .finally(() => setChecking(false));
   }, []);
 
+  // One tab at a time: the server answers 423 to any other tab that shares this login.
+  useEffect(() => {
+    const block = () => setOtherTab(true);
+    window.addEventListener(OTHER_TAB_EVENT, block);
+    window.addEventListener("pagehide", releaseTab);
+    return () => {
+      window.removeEventListener(OTHER_TAB_EVENT, block);
+      window.removeEventListener("pagehide", releaseTab);
+    };
+  }, []);
+
   async function onLogout() {
     await api("/auth/logout", { method: "POST" }).catch(() => {});
     setUser(null);
@@ -29,6 +41,24 @@ export default function CandidateLayout() {
 
   if (checking) {
     return <p className="p-8 text-sm text-ink-light">Loading...</p>;
+  }
+  if (otherTab) {
+    return (
+      <div className="mx-auto max-w-lg p-8">
+        <h1 className="font-display text-xl uppercase text-ink">Open in another tab</h1>
+        <p className="mt-3 text-sm text-ink-light">
+          This account is already being used in another tab or window. Only one is allowed at a time, so finish or
+          close it there first. If you closed it just now, wait a moment and try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="button-brutal mt-5 border-2 border-ink bg-cream-light px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+        >
+          Try again
+        </button>
+      </div>
+    );
   }
   if (serverError) return <p className="p-8 text-sm font-semibold text-red">{serverError}</p>;
   if (!user) return <Navigate to="/candidate/auth" replace />;
