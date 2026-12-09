@@ -11,7 +11,10 @@ export default function GoogleButton({ onSuccess, onError, text = "continue_with
   const { clientId, scriptLoadedSuccessfully } = useGoogleOAuth();
   const btnRef = useRef(null);
   const handlers = useRef({});
-  handlers.current = { onSuccess, onError }; // always the latest handlers, no re-init needed
+  // Keep the latest handlers in the ref (updated after each render), so GSI never needs re-initialising.
+  useEffect(() => {
+    handlers.current = { onSuccess, onError };
+  });
 
   useEffect(() => {
     if (!scriptLoadedSuccessfully || !btnRef.current) return;

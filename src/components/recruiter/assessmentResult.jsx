@@ -325,6 +325,7 @@ function ResultRow({ assessmentId, row }) {
                   Stage {i + 1}
                   {r.axis ? ` \u00b7 ${r.axis}` : ""}
                   {r.custom ? " \u00b7 Custom question" : ""}
+                  {r.followUpOf ? ` \u00b7 Follow-up to main question ${r.followUpOf}` : ""}
                   {r.section ? ` \u00b7 ${r.aiAllowed ? (r.aiUsed ? "AI used" : "AI available, not used") : "No AI"}` : ""}
                 </span>
                 {r.prompt}

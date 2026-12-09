@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api.js";
+import FollowUpReview from "./FollowUpReview.jsx";
+import { followUpPayload, missingFollowUps, pendingFollowUps } from "./followUpDraft.js";
 
 const inputClass =
   "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
@@ -39,6 +41,9 @@ export default function NewAssessment() {
   // Own questions replacing seeded slots: { [slotIndex]: { prompt, guidance } }. Slots depend on the
   // chosen sequence, so this is cleared whenever the type or sequence changes.
   const [customs, setCustoms] = useState({});
+  // Follow-ups after each main question: { [slotIndex]: 0-4 }, chosen per question. The AI's drafts are approved below.
+  const [followUpCounts, setFollowUpCounts] = useState({});
+  const [followUpDraft, setFollowUpDraft] = useState(null);
 
   // Switching the interview type must immediately drop the previous type's list and selection.
   // Otherwise the old sequenceId stays selected (and submittable) until the new list arrives,
@@ -48,6 +53,7 @@ export default function NewAssessment() {
     setSequences([]);
     setSequenceId("");
     setCustoms({});
+    setFollowUpCounts({});
     setQuestionCount("10");
     setError("");
     setLoadingSequences(true);
@@ -86,6 +92,22 @@ export default function NewAssessment() {
   const count = Number(questionCount);
   const countValid = Number.isInteger(count) && count >= 1 && count <= maxCount;
 
+  // Slots the sequence can't fill are always custom; replaced slots are the ones the recruiter chose.
+  const slots = countValid ? buildSlots(selected?.questions ?? [], count) : [];
+  const customQuestions = slots.flatMap((slot, i) => {
+    const c = customs[i] ?? (slot.prompt ? null : { prompt: "", guidance: "" });
+    return c ? [{ index: i, prompt: c.prompt.trim(), guidance: (c.guidance ?? "").trim() || undefined }] : [];
+  });
+  // The main questions as the examiner sees them: follow-ups are only valid for exactly these.
+  const mains = slots.map((slot, index) => ({ index, prompt: customs[index]?.prompt?.trim() || slot.prompt || "" }));
+  // The drafts stay valid while the main questions are unchanged, so changing one question's number keeps the rest.
+  const followUpSignature = JSON.stringify([interviewType, sequenceId, count, customQuestions]);
+  const skippedSlots = followUpDraft?.signature === followUpSignature ? followUpDraft.skipped : []; // coding / multiple-choice
+  // How many follow-ups each main question gets (a question the server can't give any gets 0).
+  const counts = slots.map((_, i) => (skippedSlots.includes(i) ? 0 : followUpCounts[i] ?? 0));
+  const wantsFollowUps = counts.some((n) => n > 0);
+  const totalQuestions = count + counts.reduce((a, b) => a + b, 0);
+
   // Aptitude (multiple choice) is the first section of every interview: pick a bank and how many questions.
   const [aptSets, setAptSets] = useState([]);
   const [aptSetId, setAptSetId] = useState("");
@@ -108,12 +130,6 @@ export default function NewAssessment() {
       setLoading(false);
       return setError(`Number of questions must be a whole number from 1 to ${maxCount}`);
     }
-    // Slots the sequence can't fill are always custom; replaced slots are the ones the recruiter chose.
-    const slots = buildSlots(selected?.questions ?? [], count);
-    const customQuestions = slots.flatMap((slot, i) => {
-      const c = customs[i] ?? (slot.prompt ? null : { prompt: "", guidance: "" });
-      return c ? [{ index: i, prompt: c.prompt.trim(), guidance: (c.guidance ?? "").trim() || undefined }] : [];
-    });
     const empty = customQuestions.find((c) => !c.prompt);
     if (empty) {
       setLoading(false);
@@ -122,6 +138,22 @@ export default function NewAssessment() {
     if (!aptSetId || !aptCountValid) {
       setLoading(false);
       return setError("Pick an aptitude question set and a number of aptitude questions (1 to 30).");
+    }
+    if (wantsFollowUps) {
+      if (!followUpDraft || followUpDraft.signature !== followUpSignature) {
+        setLoading(false);
+        return setError("Draft the follow-up questions with the AI and approve them first, or set every question's follow-ups to none.");
+      }
+      const toDraft = missingFollowUps(followUpDraft, counts).length;
+      if (toDraft > 0) {
+        setLoading(false);
+        return setError(`${toDraft} question${toDraft === 1 ? " has" : "s have"} no drafted follow-ups yet. Click "Draft the missing ones".`);
+      }
+      const waiting = pendingFollowUps(followUpDraft, counts);
+      if (waiting > 0) {
+        setLoading(false);
+        return setError(`${waiting} follow-up question${waiting === 1 ? " is" : "s are"} still waiting for your approval.`);
+      }
     }
     try {
       await api("/assessments", {
@@ -136,6 +168,8 @@ export default function NewAssessment() {
           startsAt: startsAt ? new Date(startsAt).toISOString() : undefined,
           endsAt: endsAt ? new Date(endsAt).toISOString() : undefined,
           customQuestions: customQuestions.length ? customQuestions : undefined,
+          followUpCounts: wantsFollowUps ? counts : undefined,
+          followUps: wantsFollowUps ? followUpPayload(followUpDraft, counts) : undefined,
         },
       });
       navigate("/recruiter/assessments");
@@ -216,6 +250,7 @@ export default function NewAssessment() {
                   onChange={(e) => {
                     setSequenceId(e.target.value);
                     setCustoms({});
+                    setFollowUpCounts({});
                     const next = sequences.find((x) => x.id === e.target.value);
                     if (next?.questions) {
                       setQuestionCount(String(Math.min(MAX_QUESTIONS, next.questions.length)));
@@ -249,7 +284,23 @@ export default function NewAssessment() {
               </label>
 
               {selected?.questions && countValid && (
-                <QuestionSlots questions={selected.questions} count={count} customs={customs} setCustoms={setCustoms} />
+                <QuestionSlots questions={selected.questions} count={count} customs={customs} setCustoms={setCustoms} followUpCounts={followUpCounts} setFollowUpCounts={setFollowUpCounts} />
+              )}
+
+              {wantsFollowUps && countValid && selected && (
+                <FollowUpReview
+                  request={{ typeOfInterview: interviewType, questionSequenceId: sequenceId, questionCount: count, customQuestions: customQuestions.length ? customQuestions : undefined }}
+                  counts={counts}
+                  mains={mains}
+                  draft={followUpDraft}
+                  setDraft={setFollowUpDraft}
+                  signature={followUpSignature}
+                />
+              )}
+              {wantsFollowUps && (
+                <p className="font-mono text-xs text-ink-light">
+                  {count} main + {totalQuestions - count} follow-ups = <b className="text-ink">{totalQuestions} questions</b> for each candidate (plus aptitude).
+                </p>
               )}
 
               <label className="block space-y-1.5">
@@ -315,7 +366,7 @@ export default function NewAssessment() {
 
 // One slot per question. The first half have no AI help, the rest do. Each seeded slot can be swapped for the
 // recruiter's own question; a slot the sequence has no seeded question for must be written by the recruiter.
-function QuestionSlots({ questions, count, customs, setCustoms }) {
+function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, setFollowUpCounts }) {
   const slots = buildSlots(questions, count);
   const noAi = Math.ceil(count / 2);
   const own = slots.filter((slot, i) => customs[i] || !slot.prompt).length;
@@ -323,8 +374,25 @@ function QuestionSlots({ questions, count, customs, setCustoms }) {
   const clear = (i) =>
     setCustoms((c) => Object.fromEntries(Object.entries(c).filter(([slot]) => Number(slot) !== i)));
 
+  const setFollowUps = (i, n) => setFollowUpCounts((c) => ({ ...c, [i]: n }));
+  const setAllFollowUps = (n) => setFollowUpCounts(Object.fromEntries(Array.from({ length: count }, (_, i) => [i, n])));
+
   return (
     <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-dashed border-blue/50 bg-blue/5 px-3 py-2">
+        <span className="text-xs text-ink-light">
+          <b className="uppercase tracking-wide text-blue">AI follow-ups:</b> choose 1-4 for each question below, or leave it at none.
+        </span>
+        <label className="flex items-center gap-2 text-xs text-ink-light">
+          Set all to
+          <select className={inputClass + " !w-auto !py-1 !text-xs"} value="" onChange={(e) => e.target.value !== "" && setAllFollowUps(Number(e.target.value))}>
+            <option value="">…</option>
+            {[0, 1, 2, 3, 4].map((n) => (
+              <option key={n} value={n}>{n === 0 ? "None" : n}</option>
+            ))}
+          </select>
+        </label>
+      </div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Questions ({count})</span>
         <span className="font-mono text-xs text-ink-light">
@@ -366,6 +434,19 @@ function QuestionSlots({ questions, count, customs, setCustoms }) {
                     </button>
                   )}
                 </div>
+                <label className="flex items-center gap-2 text-xs text-ink-light">
+                  AI follow-ups after Q{i + 1}
+                  <select
+                    className={inputClass + " !w-auto !py-1 !text-xs"}
+                    value={followUpCounts[i] ?? 0}
+                    onChange={(e) => setFollowUps(i, Number(e.target.value))}
+                    aria-label={`Follow-ups after question ${i + 1}`}
+                  >
+                    {[0, 1, 2, 3, 4].map((n) => (
+                      <option key={n} value={n}>{n === 0 ? "None" : n}</option>
+                    ))}
+                  </select>
+                </label>
                 {custom && (
                   <div className="space-y-2">
                     <textarea
