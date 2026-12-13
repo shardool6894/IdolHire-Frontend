@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api.js";
-import FollowUpReview from "./FollowUpReview.jsx";
-import { followUpPayload, missingFollowUps, pendingFollowUps } from "./followUpDraft.js";
 
 const inputClass =
   "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
@@ -20,7 +18,8 @@ function buildSlots(questions, count) {
   const poolAi = questions.filter((q) => q.aiAllowed);
   return Array.from({ length: count }, (_, i) => {
     const aiAllowed = i >= noAi;
-    return { aiAllowed, prompt: (aiAllowed ? poolAi[i - noAi] : poolNo[i])?.prompt };
+    const seeded = aiAllowed ? poolAi[i - noAi] : poolNo[i];
+    return { aiAllowed, prompt: seeded?.prompt, written: seeded?.written };
   });
 }
 
@@ -41,9 +40,9 @@ export default function NewAssessment() {
   // Own questions replacing seeded slots: { [slotIndex]: { prompt, guidance } }. Slots depend on the
   // chosen sequence, so this is cleared whenever the type or sequence changes.
   const [customs, setCustoms] = useState({});
-  // Follow-ups after each main question: { [slotIndex]: 0-4 }, chosen per question. The AI's drafts are approved below.
+  // AI follow-ups after each main question: { [slotIndex]: 0-4 }, chosen per question. Only the number is chosen here:
+  // the AI writes each follow-up during the test, from what that candidate answered.
   const [followUpCounts, setFollowUpCounts] = useState({});
-  const [followUpDraft, setFollowUpDraft] = useState(null);
 
   // Switching the interview type must immediately drop the previous type's list and selection.
   // Otherwise the old sequenceId stays selected (and submittable) until the new list arrives,
@@ -98,13 +97,10 @@ export default function NewAssessment() {
     const c = customs[i] ?? (slot.prompt ? null : { prompt: "", guidance: "" });
     return c ? [{ index: i, prompt: c.prompt.trim(), guidance: (c.guidance ?? "").trim() || undefined }] : [];
   });
-  // The main questions as the examiner sees them: follow-ups are only valid for exactly these.
-  const mains = slots.map((slot, index) => ({ index, prompt: customs[index]?.prompt?.trim() || slot.prompt || "" }));
-  // The drafts stay valid while the main questions are unchanged, so changing one question's number keeps the rest.
-  const followUpSignature = JSON.stringify([interviewType, sequenceId, count, customQuestions]);
-  const skippedSlots = followUpDraft?.signature === followUpSignature ? followUpDraft.skipped : []; // coding / multiple-choice
-  // How many follow-ups each main question gets (a question the server can't give any gets 0).
-  const counts = slots.map((_, i) => (skippedSlots.includes(i) ? 0 : followUpCounts[i] ?? 0));
+  // How many follow-ups each main question gets. Coding and multiple-choice questions get none: the server refuses them.
+  // (An examiner's own replacement is always a written question.)
+  const isWritten = (slot, i) => Boolean(customs[i]) || slot.written !== false;
+  const counts = slots.map((slot, i) => (isWritten(slot, i) ? followUpCounts[i] ?? 0 : 0));
   const wantsFollowUps = counts.some((n) => n > 0);
   const totalQuestions = count + counts.reduce((a, b) => a + b, 0);
 
@@ -139,22 +135,6 @@ export default function NewAssessment() {
       setLoading(false);
       return setError("Pick an aptitude question set and a number of aptitude questions (1 to 30).");
     }
-    if (wantsFollowUps) {
-      if (!followUpDraft || followUpDraft.signature !== followUpSignature) {
-        setLoading(false);
-        return setError("Draft the follow-up questions with the AI and approve them first, or set every question's follow-ups to none.");
-      }
-      const toDraft = missingFollowUps(followUpDraft, counts).length;
-      if (toDraft > 0) {
-        setLoading(false);
-        return setError(`${toDraft} question${toDraft === 1 ? " has" : "s have"} no drafted follow-ups yet. Click "Draft the missing ones".`);
-      }
-      const waiting = pendingFollowUps(followUpDraft, counts);
-      if (waiting > 0) {
-        setLoading(false);
-        return setError(`${waiting} follow-up question${waiting === 1 ? " is" : "s are"} still waiting for your approval.`);
-      }
-    }
     try {
       await api("/assessments", {
         method: "POST",
@@ -169,7 +149,6 @@ export default function NewAssessment() {
           endsAt: endsAt ? new Date(endsAt).toISOString() : undefined,
           customQuestions: customQuestions.length ? customQuestions : undefined,
           followUpCounts: wantsFollowUps ? counts : undefined,
-          followUps: wantsFollowUps ? followUpPayload(followUpDraft, counts) : undefined,
         },
       });
       navigate("/recruiter/assessments");
@@ -287,19 +266,9 @@ export default function NewAssessment() {
                 <QuestionSlots questions={selected.questions} count={count} customs={customs} setCustoms={setCustoms} followUpCounts={followUpCounts} setFollowUpCounts={setFollowUpCounts} />
               )}
 
-              {wantsFollowUps && countValid && selected && (
-                <FollowUpReview
-                  request={{ typeOfInterview: interviewType, questionSequenceId: sequenceId, questionCount: count, customQuestions: customQuestions.length ? customQuestions : undefined }}
-                  counts={counts}
-                  mains={mains}
-                  draft={followUpDraft}
-                  setDraft={setFollowUpDraft}
-                  signature={followUpSignature}
-                />
-              )}
               {wantsFollowUps && (
                 <p className="font-mono text-xs text-ink-light">
-                  {count} main + {totalQuestions - count} follow-ups = <b className="text-ink">{totalQuestions} questions</b> for each candidate (plus aptitude).
+                  {count} main + up to {totalQuestions - count} follow-ups = <b className="text-ink">{totalQuestions} questions</b> for each candidate (plus aptitude). The AI writes each follow-up during the test from the candidate's answer.
                 </p>
               )}
 
@@ -381,7 +350,7 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-dashed border-blue/50 bg-blue/5 px-3 py-2">
         <span className="text-xs text-ink-light">
-          <b className="uppercase tracking-wide text-blue">AI follow-ups:</b> choose 1-4 for each question below, or leave it at none.
+          <b className="uppercase tracking-wide text-blue">AI follow-ups:</b> choose how many (1-4) for each question below. You don't write them: the AI asks each one after the candidate answers, based on that answer.
         </span>
         <label className="flex items-center gap-2 text-xs text-ink-light">
           Set all to
@@ -403,6 +372,7 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
         {slots.map((q, i) => {
           const required = !q.prompt; // nothing seeded for this slot
           const custom = customs[i] ?? (required ? { prompt: "", guidance: "" } : null);
+          const written = Boolean(custom) || q.written !== false; // only written questions get follow-ups
           return (
             <li key={i} className="space-y-2">
               {(i === 0 || i === noAi) && (
@@ -436,9 +406,11 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
                 </div>
                 <label className="flex items-center gap-2 text-xs text-ink-light">
                   AI follow-ups after Q{i + 1}
+                  {!written && <span className="font-mono text-[11px]">(coding and multiple-choice questions get none)</span>}
                   <select
                     className={inputClass + " !w-auto !py-1 !text-xs"}
-                    value={followUpCounts[i] ?? 0}
+                    disabled={!written}
+                    value={written ? followUpCounts[i] ?? 0 : 0}
                     onChange={(e) => setFollowUps(i, Number(e.target.value))}
                     aria-label={`Follow-ups after question ${i + 1}`}
                   >

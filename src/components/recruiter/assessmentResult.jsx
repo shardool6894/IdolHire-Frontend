@@ -325,11 +325,39 @@ function ResultRow({ assessmentId, row }) {
                   Stage {i + 1}
                   {r.axis ? ` \u00b7 ${r.axis}` : ""}
                   {r.custom ? " \u00b7 Custom question" : ""}
-                  {r.followUpOf ? ` \u00b7 Follow-up to main question ${r.followUpOf}` : ""}
+                  {r.followUp ? ` \u00b7 AI follow-up ${r.followUp.number} of ${r.followUp.of_total} to main question ${r.followUp.of}` : ""}
                   {r.section ? ` \u00b7 ${r.aiAllowed ? (r.aiUsed ? "AI used" : "AI available, not used") : "No AI"}` : ""}
                 </span>
-                {r.prompt}
+                {r.prompt ?? (r.followUp?.notAsked ? "Not asked: the candidate skipped the question before it." : "The AI had not written this follow-up yet when the test ended.")}
               </p>
+
+              {r.followUp?.asked && (
+                <div className="space-y-1.5 border-l-4 border-blue bg-blue/5 px-3 py-2 text-xs">
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono uppercase tracking-widest text-ink-light">Difficulty the AI chose:</span>
+                    <span
+                      className={`border-2 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest ${
+                        r.followUp.difficulty === "hard" ? "border-red text-red" : r.followUp.difficulty === "easy" ? "border-ink/40 text-ink-light" : "border-blue text-blue"
+                      }`}
+                    >
+                      {r.followUp.difficulty ?? "medium"}
+                    </span>
+                    {r.followUp.fallback && <span className="font-mono text-ink-light">(standard question: the AI could not write one from the answer)</span>}
+                  </p>
+                  {r.followUp.reason && (
+                    <p className="whitespace-pre-wrap">
+                      <span className="mr-1 font-mono uppercase tracking-widest text-ink-light">Why it was asked:</span>
+                      {r.followUp.reason}
+                    </p>
+                  )}
+                  {r.followUp.basis && (
+                    <p className="whitespace-pre-wrap">
+                      <span className="mr-1 font-mono uppercase tracking-widest text-ink-light">The AI's view of the earlier answer:</span>
+                      {r.followUp.basis}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {r.options && (
                 <ol className="space-y-1.5 text-sm">

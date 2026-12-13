@@ -145,7 +145,10 @@ function writeSaved(key, value) {
   }
 }
 function Test({ session, isSDE, onFinished }) {
-  const { attempt, questions, answers: savedAnswers, helper, now, format } = session;
+  const { attempt, questions: initialQuestions, answers: savedAnswers, helper, now, format } = session;
+  // Follow-up questions are written by the AI from the candidate's own answer, so their text arrives after the
+  // previous answer is saved (as `next` in the response) and is filled in here.
+  const [questions, setQuestions] = useState(initialQuestions);
   const total = questions.length;
   const aptCount = format?.aptitude ?? 0; // first aptitude questions: multiple choice, no Helper
   const noAiCount = format?.noAi ?? 0; // then noAiCount written questions with the Helper off; the rest have it on
@@ -286,6 +289,12 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
     }
   }
 
+  function showNext(next) {
+    if (next && typeof next.prompt === "string") {
+      setQuestions((qs) => qs.map((q, i) => (i === next.stage ? { ...q, prompt: next.prompt } : q)));
+    }
+  }
+
   async function submitAnswer() {
     const code = isMcq ? String(selected ?? "") : draft.trim();
     if (!code) return;
@@ -293,7 +302,8 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
     setBusy(true);
     setError("");
     try {
-      await api(`/attempts/${attempt.id}/answers`, { method: "POST", body: { questionIndex: current, answer: text } });
+      const data = await api(`/attempts/${attempt.id}/answers`, { method: "POST", body: { questionIndex: current, answer: text } });
+      showNext(data.next);
       setAnswers((a) => [...a, text]);
       // Fresh Helper and draft for the next stage.
       setLocked(false);
@@ -315,7 +325,8 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
     setBusy(true);
     setError("");
     try {
-      await api(`/attempts/${attempt.id}/answers`, { method: "POST", body: { questionIndex: current, answer: code, language: lang } });
+      const data = await api(`/attempts/${attempt.id}/answers`, { method: "POST", body: { questionIndex: current, answer: code, language: lang } });
+      showNext(data.next);
       setAnswers((a) => [...a, "```" + lang + "\n" + code + "\n```"]);
       setLocked(false);
       setMessages([]);
@@ -337,8 +348,10 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
     setBusy(true);
     setError("");
     try {
-      await api(`/attempts/${attempt.id}/skip`, { method: "POST", body: { questionIndex: current } });
-      setAnswers((a) => [...a, ""]);
+      const data = await api(`/attempts/${attempt.id}/skip`, { method: "POST", body: { questionIndex: current } });
+      showNext(data.next);
+      // Skipping a question also skips the follow-ups that would have come from its answer.
+      setAnswers((a) => [...a, ...Array.from({ length: data.skippedStages ?? 1 }, () => "")]);
       setLocked(false);
       setMessages([]);
       setQuestion("");
@@ -465,7 +478,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                     : `Part 2 \u00b7 Without AI \u00b7 Question ${current + 1 - aptCount} of ${format.noAi}`}
               </p>
             )}
-            <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink">{questions[current].prompt}</p>
+            <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink">{questions[current].prompt ?? "Loading your question..."}</p>
             {questions[current].trapClaim && (
               <blockquote className="space-y-1 border-l-4 border-blue bg-blue/5 px-4 py-3">
                 <span className="block font-mono text-xs uppercase tracking-widest text-ink-light">AI copilot says</span>
