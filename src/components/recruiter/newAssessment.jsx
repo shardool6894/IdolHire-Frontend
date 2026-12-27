@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api.js";
+import Logo from "../Logo.jsx";
 
 const inputClass =
-  "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
 const interviewInputClass = inputClass + " interview-input";
 
 // Suggested length per interview type. SDE and Non-SDE are now 10 questions (5 without AI, then 5 with AI).
@@ -163,30 +164,27 @@ export default function NewAssessment() {
     <div className="min-h-screen">
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
         {/* Top bar */}
-        <div className="flex items-center justify-between border-b-2 border-ink px-4 py-4 sm:px-8">
+        <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-8">
           <div className="flex items-baseline gap-3">
             <button
               type="button"
               onClick={() => navigate("/")}
               className="transition-opacity hover:opacity-70"
             >
-              <span className="flex items-center gap-2 font-display text-base uppercase tracking-tight text-ink">
-                <span className="inline-block h-2.5 w-2.5 shrink-0 border-2 border-ink bg-red" />
-                idolHire
-              </span>
+              <Logo className="text-base" />
             </button>
-            <span className="hidden font-mono text-xs uppercase tracking-widest text-ink-light sm:inline">
+            <span className="hidden text-xs text-ink-light sm:inline">
               Recruiter
             </span>
           </div>
         </div>
 
         <div className="mt-8">
-          <div className={`mx-auto space-y-5 border-2 border-ink bg-cream-light p-6 shadow-hard max-w-2xl`}>
-            <h2 className="font-display text-lg uppercase tracking-tight text-ink">New assessment</h2>
+          <div className={`mx-auto space-y-5 border border-line bg-cream-light p-6 shadow-hard max-w-2xl`}>
+            <h2 className="font-display text-lg text-ink">New assessment</h2>
             <form className="space-y-4" onSubmit={createAssessment}>
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Type Of Interview?</span>
+                <span className="text-xs font-semibold text-ink-light">Type Of Interview?</span>
                 <select
                   className={interviewInputClass}
                   required
@@ -197,8 +195,8 @@ export default function NewAssessment() {
                   <option value="Non-SDE">Non-SDE</option>
                 </select>
               </label>
-              <div className="space-y-1 border-2 border-dashed border-ink/40 bg-cream px-3 py-2 text-xs">
-                <p className="font-bold uppercase tracking-wide text-ink">Interview flow</p>
+              <div className="space-y-1 border border-dashed border-ink/40 bg-cream px-3 py-2 text-xs">
+                <p className="font-bold text-ink">Interview flow</p>
                 <p className="text-ink-light">
                   <span className="font-bold text-ink">1. Aptitude</span> (multiple choice, auto-graded).{" "}
                   <span className="font-bold text-red">2. Without AI help</span> (first half of the written questions, Helper locked on the server).{" "}
@@ -207,7 +205,7 @@ export default function NewAssessment() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <label className="col-span-2 block space-y-1.5">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Aptitude question set</span>
+                  <span className="text-xs font-semibold text-ink-light">Aptitude question set</span>
                   <select className={inputClass} required value={aptSetId} onChange={(e) => setAptSetId(e.target.value)} disabled={aptSets.length === 0}>
                     {aptSets.length === 0 && <option value="">No aptitude sets available (run npm run seed)</option>}
                     {aptSets.map((s) => (
@@ -216,12 +214,12 @@ export default function NewAssessment() {
                   </select>
                 </label>
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Aptitude questions</span>
+                  <span className="text-xs font-semibold text-ink-light">Aptitude questions</span>
                   <input className={inputClass} type="number" min="1" max="30" required value={aptCount} onChange={(e) => setAptCount(e.target.value)} placeholder="e.g. 10" />
                 </label>
               </div>
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Question sequence</span>
+                <span className="text-xs font-semibold text-ink-light">Question sequence</span>
                 <select
                   className={inputClass}
                   required
@@ -247,7 +245,7 @@ export default function NewAssessment() {
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
+                <span className="text-xs font-semibold text-ink-light">
                   Number of written questions (without + with AI)
                 </span>
                 <input
@@ -273,7 +271,7 @@ export default function NewAssessment() {
               )}
 
               <label className="block space-y-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Duration (minutes)</span>
+                <span className="text-xs font-semibold text-ink-light">Duration (minutes)</span>
                 <input
                   className={inputClass}
                   min="1"
@@ -295,7 +293,7 @@ export default function NewAssessment() {
                   ["End time (optional)", endsAt, setEndsAt],
                 ].map(([label, value, set]) => (
                   <label key={label} className="block space-y-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">{label}</span>
+                    <span className="text-xs font-semibold text-ink-light">{label}</span>
                     <input className={inputClass} type="datetime-local" value={value} onChange={(e) => set(e.target.value)} />
                   </label>
                 ))}
@@ -309,14 +307,14 @@ export default function NewAssessment() {
 
               <div className="flex gap-2">
                 <button
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold uppercase tracking-wide disabled:cursor-not-allowed disabled:opacity-40 button-brutal border-2 border-ink bg-red text-cream hover:bg-ink "
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 button-brutal border border-line bg-red text-cream hover:bg-ink "
                   type="submit"
                   disabled={loading || loadingSequences || !sequenceId || !aptSetId}
                 >
                   Create assessment
                 </button>
                 <button
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold uppercase tracking-wide disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-150 border-2 border-transparent bg-transparent text-ink-light hover:text-ink "
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-150 border border-transparent bg-transparent text-ink-light hover:text-ink "
                   type="button"
                   onClick={() => {
                     navigate("/recruiter/assessments");
@@ -348,9 +346,9 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-dashed border-blue/50 bg-blue/5 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-dashed border-blue/50 bg-blue/5 px-3 py-2">
         <span className="text-xs text-ink-light">
-          <b className="uppercase tracking-wide text-blue">AI follow-ups:</b> choose how many (1-4) for each question below. You don't write them: the AI asks each one after the candidate answers, based on that answer.
+          <b className="text-blue">AI follow-ups:</b> choose how many (1-4) for each question below. You don't write them: the AI asks each one after the candidate answers, based on that answer.
         </span>
         <label className="flex items-center gap-2 text-xs text-ink-light">
           Set all to
@@ -363,7 +361,7 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
         </label>
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Questions ({count})</span>
+        <span className="text-xs font-semibold text-ink-light">Questions ({count})</span>
         <span className="font-mono text-xs text-ink-light">
           {count - own} seeded &middot; {own} your own
         </span>
@@ -377,7 +375,7 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
             <li key={i} className="space-y-2">
               {(i === 0 || i === noAi) && (
                 <p
-                  className={`border-b-2 pt-2 pb-1 font-mono text-xs font-bold uppercase tracking-widest ${
+                  className={`border-b pt-2 pb-1 text-xs font-bold ${
                     q.aiAllowed ? "border-blue text-blue" : "border-red text-red"
                   }`}
                 >
@@ -386,7 +384,7 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
                     : `Part 1 \u00b7 Without AI help (Q1\u2013Q${noAi})`}
                 </p>
               )}
-              <div className={`space-y-2 border-2 px-3 py-2 ${custom ? "border-blue bg-blue/5" : "border-ink/20"}`}>
+              <div className={`space-y-2 border px-3 py-2 ${custom ? "border-blue bg-blue/5" : "border-ink/20"}`}>
                 <div className="flex items-start gap-3">
                   <span className="font-mono text-xs font-bold text-ink-light">Q{i + 1}</span>
                   <p className={`min-w-0 flex-1 text-xs ${custom ? "text-ink-light" : "text-ink"} ${custom && !required ? "line-through" : ""}`}>
@@ -398,7 +396,7 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
                     <button
                       type="button"
                       onClick={() => (customs[i] ? clear(i) : set(i, {}))}
-                      className="shrink-0 font-mono text-[11px] font-bold uppercase tracking-widest text-ink hover:text-red hover:underline"
+                      className="shrink-0 text-[11px] font-bold text-ink hover:text-red hover:underline"
                     >
                       {customs[i] ? "Use seeded" : "Replace"}
                     </button>

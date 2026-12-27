@@ -199,8 +199,8 @@ export default function ProctorGuard({ attemptId, onSessionLost }) {
   if (!warning) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="alertdialog" aria-modal="true">
-      <div className="w-full max-w-md border-[3px] border-ink bg-cream-light p-6 shadow-hard-lg">
-        <p className="font-mono text-xs uppercase tracking-widest text-red">Warning</p>
+      <div className="w-full max-w-md border border-line bg-cream-light p-6 shadow-hard-lg">
+        <p className="text-xs text-red">Warning</p>
         <p className="mt-2 text-base font-semibold text-ink">{warning.text}</p>
         <p className="mt-2 text-sm text-ink-light">
           This activity has been recorded and will be visible to the recruiter. Your test continues; please
@@ -210,7 +210,7 @@ export default function ProctorGuard({ attemptId, onSessionLost }) {
           type="button"
           autoFocus
           onClick={() => setWarning(null)}
-          className="button-brutal mt-5 border-2 border-ink bg-red px-4 py-2 text-xs font-bold uppercase tracking-wide text-cream"
+          className="button-brutal mt-5 border border-line bg-red px-4 py-2 text-xs font-bold text-cream"
         >
           I understand
         </button>

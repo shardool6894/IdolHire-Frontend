@@ -135,7 +135,7 @@ export default function AptitudeTest({ session, onFinished }) {
                 {i > 0 && <span className="h-0.5 min-w-4 flex-1 bg-ink/20" />}
                 <span
                   aria-label={`Question ${i + 1}${isDone ? " (answered)" : active ? " (current)" : ""}`}
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[3px] font-mono text-sm font-bold ${style}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-mono text-sm font-bold ${style}`}
                 >
                   {isDone ? "\u2713" : i + 1}
                 </span>
@@ -147,7 +147,7 @@ export default function AptitudeTest({ session, onFinished }) {
         {!done && (
           <div className="flex items-center gap-4">
             <span
-              className={`flex items-center gap-2 border-2 px-3 py-1.5 font-mono text-sm tabular-nums ${
+              className={`flex items-center gap-2 border px-3 py-1.5 font-mono text-sm tabular-nums ${
                 timeLeft <= 60_000 ? "border-red font-bold text-red" : "border-ink/30 bg-cream-light text-ink-light"
               }`}
               aria-label="Time remaining"
@@ -159,7 +159,7 @@ export default function AptitudeTest({ session, onFinished }) {
               type="button"
               onClick={endTest}
               disabled={busy}
-              className="button-brutal border-[3px] border-red bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-red hover:bg-red hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+              className="button-brutal border border-red bg-cream-light px-6 py-3 text-sm font-bold text-red hover:bg-red hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
             >
               End test
             </button>
@@ -171,14 +171,14 @@ export default function AptitudeTest({ session, onFinished }) {
       {done && <SubmittedSummary results={results} attemptId={attempt.id} showAiUsage={false} />}
 
       {finalizing && (
-        <div className="space-y-5 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+        <div className="space-y-5 border border-line bg-cream-light p-8 shadow-hard-lg">
           <p className="text-base">All questions answered. Submitting...</p>
           {errorLine}
           <button
             type="button"
             onClick={finish}
             disabled={busy}
-            className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Submitting..." : "Get final results"}
           </button>
@@ -186,8 +186,8 @@ export default function AptitudeTest({ session, onFinished }) {
       )}
 
       {answering && (
-        <div className="space-y-6 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
-          <span className="inline-block border-2 border-yellow-dark bg-yellow/30 px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-ink">
+        <div className="space-y-6 border border-line bg-cream-light p-8 shadow-hard-lg">
+          <span className="inline-block border border-yellow-dark bg-yellow/30 px-3 py-1 text-xs font-bold text-ink">
             Question {current + 1} of {total}
           </span>
           <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink">{questions[current].prompt}</p>
@@ -199,8 +199,8 @@ export default function AptitudeTest({ session, onFinished }) {
               return (
                 <label
                   key={i}
-                  className={`flex cursor-pointer items-center gap-4 border-2 px-4 py-3 text-base transition-colors ${
-                    picked ? "border-red bg-red/5 text-ink" : "border-ink/30 hover:border-ink"
+                  className={`flex cursor-pointer items-center gap-4 border px-4 py-3 text-base transition-colors ${
+                    picked ? "border-red bg-red/5 text-ink" : "border-ink/30 hover:border-line"
                   }`}
                 >
                   <input
@@ -225,7 +225,7 @@ export default function AptitudeTest({ session, onFinished }) {
             type="button"
             onClick={submitAnswer}
             disabled={busy || selected === null}
-            className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
           </button>
@@ -233,7 +233,7 @@ export default function AptitudeTest({ session, onFinished }) {
             type="button"
             onClick={skipQuestion}
             disabled={busy}
-            className="ml-3 border-[3px] border-ink bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40"
+            className="ml-3 border border-line bg-cream-light px-6 py-3 text-sm font-bold text-ink hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40"
           >
             Skip this question
           </button>

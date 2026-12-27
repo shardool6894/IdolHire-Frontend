@@ -3,11 +3,11 @@ import { api } from "../../api.js";
 
 /* ---------- styles (reuse the app's existing neo-brutal tokens) ---------- */
 const fieldClass =
-  "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
-const labelClass = "text-xs font-semibold uppercase tracking-wide text-ink-light";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+const labelClass = "text-xs font-semibold text-ink-light";
 const smallButton =
-  "border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40";
-const subCard = "space-y-3 border-2 border-ink bg-cream p-4";
+  "border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40";
+const subCard = "space-y-3 border border-line bg-cream p-4";
 
 /* ---------- constants & helpers ---------- */
 const MAX_RESUME_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -95,10 +95,10 @@ function Field({ label, children }) {
 
 function Section({ title, hint, action, children }) {
   return (
-    <section className="space-y-3 border-t-[3px] border-ink pt-5">
+    <section className="space-y-3 border-t border-line pt-5">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5">
-          <h2 className="font-display text-lg uppercase tracking-tight text-ink">{title}</h2>
+          <h2 className="font-display text-lg text-ink">{title}</h2>
           {hint && <p className="text-xs text-ink-light">{hint}</p>}
         </div>
         {action}
@@ -271,7 +271,7 @@ export default function ProfileSection() {
 
   if (loadingProfile) {
     return (
-      <div className="mx-auto max-w-2xl border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+      <div className="mx-auto max-w-2xl border border-line bg-cream-light p-8 shadow-hard-lg">
         <p className="text-sm text-ink-light">Loading your profile...</p>
       </div>
     );
@@ -280,18 +280,18 @@ export default function ProfileSection() {
   return (
     <form
       onSubmit={handleSave}
-      className="mx-auto max-w-2xl space-y-6 border-[3px] border-ink bg-cream-light p-6 shadow-hard-lg sm:p-8"
+      className="mx-auto max-w-2xl space-y-6 border border-line bg-cream-light p-6 shadow-hard-lg sm:p-8"
     >
       {/* Header card: updates live, shows how recruiters will see you */}
       <header className="flex items-center gap-4">
         <div
           aria-hidden="true"
-          className="flex h-16 w-16 shrink-0 items-center justify-center border-[3px] border-ink bg-blue font-display text-xl text-cream"
+          className="flex h-16 w-16 shrink-0 items-center justify-center border border-line bg-blue font-display text-xl text-cream"
         >
           {initials(profile.fullName)}
         </div>
         <div className="min-w-0">
-          <h1 className="truncate font-display text-2xl uppercase tracking-tight text-ink">
+          <h1 className="truncate font-display text-2xl text-ink">
             {profile.fullName.trim() || "Your profile"}
           </h1>
           <p className="truncate text-sm text-ink-light">
@@ -313,7 +313,7 @@ export default function ProfileSection() {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Profile strength"
-          className="h-3 border-2 border-ink bg-cream"
+          className="h-3 border border-line bg-cream"
         >
           <div className="h-full bg-blue transition-all" style={{ width: `${percent}%` }} />
         </div>
@@ -336,7 +336,7 @@ export default function ProfileSection() {
         />
 
         {profile.resume ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-ink bg-cream p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-cream p-4">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{profile.resume.name}</p>
               {profile.resume.uploadedAt && (
@@ -380,7 +380,7 @@ export default function ProfileSection() {
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
-            className={`flex w-full flex-col items-center justify-center gap-1 border-2 border-dashed border-ink px-4 py-8 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/50 disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`flex w-full flex-col items-center justify-center gap-1 border border-dashed border-line px-4 py-8 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/50 disabled:cursor-not-allowed disabled:opacity-60 ${
               dragging ? "bg-blue/10" : "bg-cream hover:bg-cream-light"
             }`}
           >
@@ -449,7 +449,7 @@ export default function ProfileSection() {
             {profile.skills.map((skill) => (
               <li
                 key={skill}
-                className="inline-flex items-center gap-1.5 border-2 border-ink bg-cream px-2.5 py-1 text-xs font-semibold text-ink"
+                className="inline-flex items-center gap-1.5 border border-line bg-cream px-2.5 py-1 text-xs font-semibold text-ink"
               >
                 {skill}
                 <button
@@ -612,7 +612,7 @@ export default function ProfileSection() {
       </Section>
 
       {/* Save */}
-      <div className="space-y-3 border-t-[3px] border-ink pt-5">
+      <div className="space-y-3 border-t border-line pt-5">
         {saveError && (
           <p role="alert" className="text-xs font-semibold text-red">
             {saveError}
@@ -626,7 +626,7 @@ export default function ProfileSection() {
         <button
           type="submit"
           disabled={saving || uploading}
-          className="button-brutal inline-flex w-full items-center justify-center border-[3px] border-ink bg-red px-5 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="button-brutal inline-flex w-full items-center justify-center border border-line bg-red px-5 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           {saving ? "Saving..." : "Save profile"}
         </button>

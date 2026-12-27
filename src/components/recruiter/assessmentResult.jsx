@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { api, downloadFile } from "../../api.js";
+import Logo from "../Logo.jsx";
 
 // Candidate, answered, no-AI score, with-AI score, total, status, response link.
 const ROW_GRID = "grid grid-cols-[1fr_auto_auto_auto_auto_auto_5rem]";
@@ -67,15 +68,12 @@ export default function AssessmentResult() {
   return (
     <div className="min-h-screen">
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8">
-        <div className="flex items-center justify-between border-b-2 border-ink px-1 py-4 sm:px-0">
+        <div className="flex items-center justify-between border-b border-line px-1 py-4 sm:px-0">
           <div className="flex items-baseline gap-3">
             <button type="button" onClick={onHome} className="transition-opacity hover:opacity-70">
-              <span className="flex items-center gap-2 font-display text-base uppercase tracking-tight text-ink">
-                <span className="inline-block h-2.5 w-2.5 shrink-0 border-2 border-ink bg-red" />
-                idolHire
-              </span>
+              <Logo className="text-base" />
             </button>
-            <span className="hidden font-mono text-xs uppercase tracking-widest text-ink-light sm:inline">
+            <span className="hidden text-xs text-ink-light sm:inline">
               Recruiter
             </span>
           </div>
@@ -89,7 +87,7 @@ export default function AssessmentResult() {
               <button
                 type="button"
                 onClick={onLogout}
-                className="button-brutal border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+                className="button-brutal border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
               >
                 Log out
               </button>
@@ -102,11 +100,11 @@ export default function AssessmentResult() {
             <button
               type="button"
               onClick={onBack}
-              className="font-mono text-xs uppercase tracking-widest text-ink-light transition-colors hover:text-red"
+              className="text-xs text-ink-light transition-colors hover:text-red"
             >
               &larr; Assessments
             </button>
-            <h1 className="font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">Results</h1>
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">Results</h1>
             <p className="font-mono text-sm text-ink-light">
               Token {assessment?.token ?? "—"} · {assessment ? `${assessment.durationMinutes} min` : "—"}
             </p>
@@ -124,7 +122,7 @@ export default function AssessmentResult() {
                   type="button"
                   onClick={() => downloadCsv(kind)}
                   disabled={!!downloading || loading || total === 0}
-                  className={`button-brutal border-[3px] border-ink px-5 py-2.5 text-xs font-bold uppercase tracking-wide hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 ${i === 0 ? "bg-red text-cream" : "bg-cream-light text-ink"}`}
+                  className={`button-brutal border border-line px-5 py-2.5 text-xs font-bold hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 ${i === 0 ? "bg-red text-cream" : "bg-cream-light text-ink"}`}
                 >
                   {downloading === kind ? "Preparing..." : label}
                 </button>
@@ -132,8 +130,8 @@ export default function AssessmentResult() {
           </div>
         </div>
 
-        <div className="overflow-hidden border-[3px] border-ink bg-cream-light shadow-hard-lg">
-          <div className={`${ROW_GRID} gap-4 border-b-2 border-ink bg-cream-dark px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink-light`}>
+        <div className="overflow-hidden border border-line bg-cream-light shadow-hard-lg">
+          <div className={`${ROW_GRID} gap-4 border-b border-line bg-cream-dark px-6 py-3 text-xs text-ink-light`}>
             <span>Candidate</span>
             <span>Answered</span>
             <span>No AI</span>
@@ -151,7 +149,7 @@ export default function AssessmentResult() {
             <ResultRow key={row.id} assessmentId={id} row={row} />
           ))}
           {pages > 1 && (
-            <div className="flex items-center justify-between gap-4 border-t-2 border-ink bg-cream-dark px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink-light">
+            <div className="flex items-center justify-between gap-4 border-t border-line bg-cream-dark px-6 py-3 text-xs text-ink-light">
               <span>
                 {(page - 1) * PAGE_SIZE + 1}&ndash;{Math.min(page * PAGE_SIZE, total)} of {total}
               </span>
@@ -160,7 +158,7 @@ export default function AssessmentResult() {
                   type="button"
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={loading || page <= 1}
-                  className="border-2 border-ink px-3 py-1 font-bold text-ink hover:bg-ink hover:text-cream-light disabled:opacity-40"
+                  className="border border-line px-3 py-1 font-bold text-ink hover:bg-ink hover:text-cream-light disabled:opacity-40"
                 >
                   Prev
                 </button>
@@ -171,7 +169,7 @@ export default function AssessmentResult() {
                   type="button"
                   onClick={() => setPage((p) => Math.min(pages, p + 1))}
                   disabled={loading || page >= pages}
-                  className="border-2 border-ink px-3 py-1 font-bold text-ink hover:bg-ink hover:text-cream-light disabled:opacity-40"
+                  className="border border-line px-3 py-1 font-bold text-ink hover:bg-ink hover:text-cream-light disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -203,17 +201,17 @@ function ResultRow({ assessmentId, row }) {
   }
 
   return (
-    <div className="border-b-2 border-ink/15 last:border-b-0">
+    <div className="border-b border-ink/15 last:border-b-0">
       <div className={`${ROW_GRID} items-center gap-4 px-6 py-4`}>
         <span className="truncate text-sm">{row.email}</span>
         <span className="font-mono text-sm">{row.answered}/{row.total}</span>
         <span className="font-mono text-sm text-red">{fmtScore(row.breakdown?.noAi)}</span>
         <span className="font-mono text-sm text-blue">{fmtScore(row.breakdown?.ai)}</span>
         <span className="font-mono text-sm">{row.score == null ? "\u2014" : `${row.score}/${row.maxScore}`}</span>
-        <span className="text-sm font-bold uppercase tracking-wide text-blue">
+        <span className="text-sm font-bold text-blue">
           {STATUS_LABELS[row.status] ?? row.status}
           {row.flagCount > 0 && (
-            <span className="ml-2 border-2 border-red px-1.5 py-0.5 font-mono text-xs text-red" title="Proctoring flags">
+            <span className="ml-2 border border-red px-1.5 py-0.5 font-mono text-xs text-red" title="Proctoring flags">
               {row.flagCount} flag{row.flagCount > 1 ? "s" : ""}
             </span>
           )}
@@ -222,25 +220,25 @@ function ResultRow({ assessmentId, row }) {
           type="button"
           onClick={toggle}
           aria-expanded={open}
-          className="text-left font-mono text-xs uppercase tracking-widest text-ink hover:text-red hover:underline"
+          className="text-left text-xs text-ink hover:text-red hover:underline"
         >
           {open ? "Hide" : "View"}
         </button>
       </div>
 
       {open && (
-        <div className="space-y-6 border-t-2 border-ink/15 bg-cream px-6 py-5">
+        <div className="space-y-6 border-t border-ink/15 bg-cream px-6 py-5">
           {error && <p className="text-sm font-semibold text-red">{error}</p>}
           {!error && !detail && <p className="text-sm text-ink-light">Loading...</p>}
           {detail?.attempt.breakdown && (
             <div className="grid gap-3 sm:grid-cols-2">
               {[
-                ...(detail.attempt.breakdown.aptitude?.total ? [[partLabels(detail.attempt.breakdown).aptitude, detail.attempt.breakdown.aptitude, "border-ink text-ink"]] : []),
+                ...(detail.attempt.breakdown.aptitude?.total ? [[partLabels(detail.attempt.breakdown).aptitude, detail.attempt.breakdown.aptitude, "border-line text-ink"]] : []),
                 [partLabels(detail.attempt.breakdown).noAi, detail.attempt.breakdown.noAi, "border-red text-red"],
                 [partLabels(detail.attempt.breakdown).ai, detail.attempt.breakdown.ai, "border-blue text-blue"],
               ].map(([label, part, tone]) => (
-                <div key={label} className={`border-2 bg-cream-light px-4 py-3 ${tone.split(" ")[0]}`}>
-                  <p className={`font-mono text-xs font-bold uppercase tracking-widest ${tone.split(" ")[1]}`}>{label}</p>
+                <div key={label} className={`border bg-cream-light px-4 py-3 ${tone.split(" ")[0]}`}>
+                  <p className={`text-xs font-bold ${tone.split(" ")[1]}`}>{label}</p>
                   <p className="mt-1 font-mono text-2xl font-bold text-ink">{fmtScore(part)}</p>
                   <p className="font-mono text-xs text-ink-light">
                     {part.answered}/{part.total} answered
@@ -251,8 +249,8 @@ function ResultRow({ assessmentId, row }) {
             </div>
           )}
           {detail?.sessions?.length > 0 && (
-            <div className="space-y-2 border-2 border-ink bg-cream-light px-4 py-3 text-sm">
-              <p className="font-mono text-xs font-bold uppercase tracking-widest text-ink-light">Login / logout times</p>
+            <div className="space-y-2 border border-line bg-cream-light px-4 py-3 text-sm">
+              <p className="text-xs font-bold text-ink-light">Login / logout times</p>
               <ul className="space-y-1 font-mono text-xs">
                 {detail.sessions.map((s, k) => (
                   <li key={k} className="flex flex-wrap gap-x-4">
@@ -267,19 +265,19 @@ function ResultRow({ assessmentId, row }) {
             </div>
           )}
           {detail?.proctorEvents?.length > 0 && (
-            <div className="space-y-2 border-2 border-red bg-cream-light px-4 py-3 text-sm">
-              <p className="font-mono text-xs font-bold uppercase tracking-widest text-red">
+            <div className="space-y-2 border border-red bg-cream-light px-4 py-3 text-sm">
+              <p className="text-xs font-bold text-red">
                 Proctoring flags ({detail.proctorEvents.length})
               </p>
               <ul className="max-h-56 space-y-1 overflow-y-auto font-mono text-xs">
                 {detail.proctorEvents.map((e, k) => (
                   <li key={k} className="flex flex-wrap gap-x-3">
                     <span className="text-ink-light">{new Date(e.at).toLocaleString()}</span>
-                    <span className="font-bold uppercase">{e.type.replace(/_/g, " ")}</span>
+                    <span className="font-bold ">{e.type.replace(/_/g, " ")}</span>
                     <span className="text-ink-light">user {e.userId}</span>
                     {e.details && <span>{e.details}</span>}
                     {e.meta && (
-                      <span className="basis-full space-y-0.5 border-l-2 border-red pl-2">
+                      <span className="basis-full space-y-0.5 border-l border-red pl-2">
                         <span className="block text-ink-light">
                           Already on screen: {e.meta.wasOnScreen ? `yes (${e.meta.source.replace("_", " ")})` : "no"} · Field {e.meta.fieldBefore} → {e.meta.fieldAfter} chars (net {e.meta.netChange >= 0 ? "+" : ""}{e.meta.netChange})
                         </span>
@@ -292,12 +290,12 @@ function ResultRow({ assessmentId, row }) {
             </div>
           )}
           {detail?.attempt.overallFeedback && (
-            <div className="space-y-2 border-2 border-ink/20 bg-cream-light px-4 py-3 text-sm">
-              <p className="font-mono text-xs uppercase tracking-widest text-ink-light">Overall feedback</p>
+            <div className="space-y-2 border border-ink/20 bg-cream-light px-4 py-3 text-sm">
+              <p className="text-xs text-ink-light">Overall feedback</p>
               <p className="whitespace-pre-wrap">{detail.attempt.overallFeedback}</p>
               {detail.attempt.aiSteeringScore != null && (
                 <p className="whitespace-pre-wrap text-ink-light">
-                  <span className="font-mono text-xs uppercase tracking-widest">
+                  <span className="text-xs ">
                     Helper use {detail.attempt.aiSteeringScore}/5:
                   </span>{" "}
                   {detail.attempt.aiSteeringRationale}
@@ -309,8 +307,8 @@ function ResultRow({ assessmentId, row }) {
             <div key={i} className="space-y-3">
               {r.section && r.section !== detail.responses[i - 1]?.section && (
                 <h3
-                  className={`border-b-2 pb-1 font-mono text-xs font-bold uppercase tracking-widest ${
-                    r.section === "aptitude" ? "border-ink text-ink" : r.aiAllowed ? "border-blue text-blue" : "border-red text-red"
+                  className={`border-b pb-1 text-xs font-bold ${
+                    r.section === "aptitude" ? "border-line text-ink" : r.aiAllowed ? "border-blue text-blue" : "border-red text-red"
                   }`}
                 >
                   {r.section === "aptitude"
@@ -334,9 +332,9 @@ function ResultRow({ assessmentId, row }) {
               {r.followUp?.asked && (
                 <div className="space-y-1.5 border-l-4 border-blue bg-blue/5 px-3 py-2 text-xs">
                   <p className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono uppercase tracking-widest text-ink-light">Difficulty the AI chose:</span>
+                    <span className="text-ink-light">Difficulty the AI chose:</span>
                     <span
-                      className={`border-2 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-widest ${
+                      className={`border px-1.5 py-0.5 text-[11px] font-bold ${
                         r.followUp.difficulty === "hard" ? "border-red text-red" : r.followUp.difficulty === "easy" ? "border-ink/40 text-ink-light" : "border-blue text-blue"
                       }`}
                     >
@@ -346,13 +344,13 @@ function ResultRow({ assessmentId, row }) {
                   </p>
                   {r.followUp.reason && (
                     <p className="whitespace-pre-wrap">
-                      <span className="mr-1 font-mono uppercase tracking-widest text-ink-light">Why it was asked:</span>
+                      <span className="mr-1 text-ink-light">Why it was asked:</span>
                       {r.followUp.reason}
                     </p>
                   )}
                   {r.followUp.basis && (
                     <p className="whitespace-pre-wrap">
-                      <span className="mr-1 font-mono uppercase tracking-widest text-ink-light">The AI's view of the earlier answer:</span>
+                      <span className="mr-1 text-ink-light">The AI's view of the earlier answer:</span>
                       {r.followUp.basis}
                     </p>
                   )}
@@ -366,14 +364,14 @@ function ResultRow({ assessmentId, row }) {
                     return (
                       <li
                         key={k}
-                        className={`flex items-center gap-3 border-2 px-3 py-1.5 ${
+                        className={`flex items-center gap-3 border px-3 py-1.5 ${
                           k === r.correctIndex ? "border-blue bg-blue/10" : k === r.pickedIndex ? "border-red/60 bg-red/5" : "border-ink/15"
                         } ${k === r.pickedIndex ? "font-semibold" : ""}`}
                       >
                         <span className="font-mono text-xs text-ink-light">{String.fromCharCode(65 + k)}</span>
                         <span className="whitespace-pre-wrap">{option}</span>
                         {tags.length > 0 && (
-                          <span className="ml-auto font-mono text-[10px] uppercase tracking-widest text-ink-light">
+                          <span className="ml-auto text-[10px] text-ink-light">
                             {tags.join(" \u00b7 ")}
                           </span>
                         )}
@@ -385,14 +383,14 @@ function ResultRow({ assessmentId, row }) {
 
               {r.trapClaim && (
                 <p className="whitespace-pre-wrap border-l-4 border-blue bg-blue/5 px-3 py-2 text-xs">
-                  <span className="mr-1 font-mono uppercase tracking-widest text-ink-light">AI copilot claim:</span>
+                  <span className="mr-1 text-ink-light">AI copilot claim:</span>
                   {r.trapClaim}
                 </p>
               )}
 
               {r.guidance && (
-                <p className="whitespace-pre-wrap border-2 border-dashed border-ink/30 px-3 py-2 text-xs text-ink-light">
-                  <span className="mr-1 font-mono uppercase tracking-widest">Guidance:</span>
+                <p className="whitespace-pre-wrap border border-dashed border-ink/30 px-3 py-2 text-xs text-ink-light">
+                  <span className="mr-1 ">Guidance:</span>
                   {r.guidance}
                 </p>
               )}
@@ -400,12 +398,12 @@ function ResultRow({ assessmentId, row }) {
               {r.answer === null ? (
                 <p className="font-mono text-xs text-ink-light">{r.skipped ? "Skipped by candidate" : "Not answered"}</p>
               ) : (
-                <p className="whitespace-pre-wrap border-2 border-blue/50 bg-blue/5 px-3 py-2 text-sm">{r.answer}</p>
+                <p className="whitespace-pre-wrap border border-blue/50 bg-blue/5 px-3 py-2 text-sm">{r.answer}</p>
               )}
 
               {r.coding?.result && (
-                <div className="space-y-2 border-2 border-ink/20 bg-cream px-3 py-2">
-                  <p className="font-mono text-xs uppercase tracking-widest text-ink-light">
+                <div className="space-y-2 border border-ink/20 bg-cream px-3 py-2">
+                  <p className="text-xs text-ink-light">
                     Test cases: {r.coding.result.passed}/{r.coding.result.total} passed ({r.coding.result.language}) &middot; {r.coding.sampleCount} sample,{" "}
                     {r.coding.hiddenCount} hidden
                   </p>
@@ -414,7 +412,7 @@ function ResultRow({ assessmentId, row }) {
                       <li
                         key={c.index}
                         title={`${c.sample ? "Sample" : "Hidden"} ${c.index + 1}: ${c.verdict.replace("_", " ")}${c.timeMs != null ? `, ${c.timeMs} ms` : ""}`}
-                        className={`flex h-7 min-w-7 items-center justify-center border-2 px-1 font-mono text-[11px] font-bold ${
+                        className={`flex h-7 min-w-7 items-center justify-center border px-1 font-mono text-[11px] font-bold ${
                           c.verdict === "passed" ? "border-blue bg-blue/10 text-blue" : "border-red bg-red/10 text-red"
                         }`}
                       >
@@ -430,7 +428,7 @@ function ResultRow({ assessmentId, row }) {
 
               {(r.answer !== null || r.skipped) && (
                 <p className="whitespace-pre-wrap text-sm">
-                  <span className="mr-2 font-mono text-xs uppercase tracking-widest text-ink-light">
+                  <span className="mr-2 text-xs text-ink-light">
                     {r.autoGraded || r.coding ? "Auto score" : "AI score"} {r.score == null ? "not graded" : `${r.score}/${r.maxScore ?? 5}`}
                   </span>
                   {r.rationale}
@@ -439,18 +437,18 @@ function ResultRow({ assessmentId, row }) {
 
               {r.helper.length > 0 && (
                 <details className="text-sm">
-                  <summary className="cursor-pointer font-mono text-xs uppercase tracking-widest text-ink-light hover:text-red">
+                  <summary className="cursor-pointer text-xs text-ink-light hover:text-red">
                     Helper chat ({r.helper.filter((m) => m.role === "candidate").length} questions)
                   </summary>
                   <ul className="mt-2 space-y-2">
                     {r.helper.map((m, j) => (
                       <li
                         key={j}
-                        className={`whitespace-pre-wrap border-2 px-3 py-2 ${
+                        className={`whitespace-pre-wrap border px-3 py-2 ${
                           m.role === "candidate" ? "border-ink/20" : "border-blue/30 bg-blue/5"
                         }`}
                       >
-                        <span className="mb-1 block font-mono text-[10px] uppercase tracking-widest text-ink-light">
+                        <span className="mb-1 block text-[10px] text-ink-light">
                           {m.role === "candidate" ? "Candidate" : "Helper"}
                         </span>
                         {m.content}

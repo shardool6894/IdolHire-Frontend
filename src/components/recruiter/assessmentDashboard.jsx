@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { api } from "../../api.js";
+import Logo from "../Logo.jsx";
 
 const REFRESH_MS = 10_000;
 
@@ -16,8 +17,8 @@ const fmtTime = (t) => (t ? new Date(t).toLocaleTimeString() : "\u2014");
 
 function Tile({ label, value, tone = "text-ink", hint }) {
   return (
-    <div className="border-2 border-ink bg-cream-light px-4 py-3" title={hint}>
-      <p className="font-mono text-xs uppercase tracking-widest text-ink-light">{label}</p>
+    <div className="border border-line bg-cream-light px-4 py-3" title={hint}>
+      <p className="text-xs text-ink-light">{label}</p>
       <p className={`mt-1 font-mono text-2xl font-bold ${tone}`}>{value ?? "\u2014"}</p>
     </div>
   );
@@ -78,18 +79,15 @@ export default function AssessmentDashboard() {
   return (
     <div className="min-h-screen">
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
-        <div className="flex items-center justify-between border-b-2 border-ink px-1 py-4 sm:px-0">
-          <span className="flex items-center gap-2 font-display text-base uppercase tracking-tight text-ink">
-            <span className="inline-block h-2.5 w-2.5 shrink-0 border-2 border-ink bg-red" />
-            idolHire
-          </span>
+        <div className="flex items-center justify-between border-b border-line px-1 py-4 sm:px-0">
+          <Logo className="text-base" />
           <div className="flex items-center gap-3">
             {user?.email && <span className="hidden font-mono text-xs text-ink-light sm:inline">{user.email}</span>}
             {onLogout && (
               <button
                 type="button"
                 onClick={onLogout}
-                className="button-brutal border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+                className="button-brutal border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
               >
                 Log out
               </button>
@@ -102,11 +100,11 @@ export default function AssessmentDashboard() {
             <button
               type="button"
               onClick={() => navigate("/recruiter/assessments")}
-              className="font-mono text-xs uppercase tracking-widest text-ink-light hover:text-red"
+              className="text-xs text-ink-light hover:text-red"
             >
               &larr; Assessments
             </button>
-            <h1 className="font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">Live dashboard</h1>
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">Live dashboard</h1>
             <p className="font-mono text-sm text-ink-light">
               Token {a?.token ?? "\u2014"} &middot; {a ? `${a.durationMinutes} min` : "\u2014"}
               {a && a.phase !== "unscheduled" ? ` \u00b7 ${a.phase}` : ""}
@@ -117,14 +115,14 @@ export default function AssessmentDashboard() {
             <button
               type="button"
               onClick={() => navigate(`/recruiter/assessments/${id}/comparison`)}
-              className="button-brutal border-[3px] border-ink bg-cream-light px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+              className="button-brutal border border-line bg-cream-light px-4 py-2 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
             >
               AI vs No-AI
             </button>
             <button
               type="button"
               onClick={() => navigate(`/recruiter/assessments/${id}`)}
-              className="button-brutal border-[3px] border-ink bg-cream-light px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+              className="button-brutal border border-line bg-cream-light px-4 py-2 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
             >
               View results
             </button>
@@ -152,7 +150,7 @@ export default function AssessmentDashboard() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name, email or candidate ID"
-            className="min-w-[16rem] flex-1 border-2 border-ink bg-cream-light px-3 py-2 text-sm"
+            className="min-w-[16rem] flex-1 border border-line bg-cream-light px-3 py-2 text-sm"
           />
           <select
             value={status}
@@ -160,7 +158,7 @@ export default function AssessmentDashboard() {
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="border-2 border-ink bg-cream-light px-3 py-2 text-sm"
+            className="border border-line bg-cream-light px-3 py-2 text-sm"
           >
             {FILTERS.map(([value, label]) => (
               <option key={value} value={value}>
@@ -181,9 +179,9 @@ export default function AssessmentDashboard() {
           </label>
         </div>
 
-        <div className="mt-4 overflow-x-auto border-[3px] border-ink bg-cream-light shadow-hard-lg">
+        <div className="mt-4 overflow-x-auto border border-line bg-cream-light shadow-hard-lg">
           <div className="min-w-[56rem]">
-            <div className={`${ROW_GRID} border-b-2 border-ink bg-cream-dark px-6 py-3 font-mono text-xs uppercase tracking-widest text-ink-light`}>
+            <div className={`${ROW_GRID} border-b border-line bg-cream-dark px-6 py-3 text-xs text-ink-light`}>
               <span>Candidate</span>
               <span>Login</span>
               <span>Logout</span>
@@ -199,7 +197,7 @@ export default function AssessmentDashboard() {
               </p>
             )}
             {list.students.map((s) => (
-              <div key={s.attemptId} className={`${ROW_GRID} items-center border-b-2 border-ink/15 px-6 py-3 last:border-b-0`}>
+              <div key={s.attemptId} className={`${ROW_GRID} items-center border-b border-ink/15 px-6 py-3 last:border-b-0`}>
                 <span className="min-w-0 text-sm">
                   <span className="block truncate font-semibold">{s.name}</span>
                   <span className="block truncate font-mono text-xs text-ink-light" title={s.candidateId}>
@@ -211,7 +209,7 @@ export default function AssessmentDashboard() {
                   {s.loggedOutAt ? fmtTime(s.loggedOutAt) : s.loggedInAt ? "Signed in" : "—"}
                 </span>
                 <span className="font-mono text-xs">{fmtTime(s.startedAt)}</span>
-                <span className={`text-xs font-bold uppercase tracking-wide ${STATUS[s.status].tone}`}>
+                <span className={`text-xs font-bold ${STATUS[s.status].tone}`}>
                   {STATUS[s.status].label}
                 </span>
                 <span className="font-mono text-xs">

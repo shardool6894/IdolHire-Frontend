@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext, Link } from "react-router-dom";
 import { api } from "../../api.js";
 import CandidateSearch from "./CandidateSearch.jsx";
 import CandidateProfileModal from "./CandidateProfileModal.jsx";
+import Logo from "../Logo.jsx";
 
 export default function AssessmentsUI() {
   const { user, onLogout } = useOutletContext();
@@ -47,15 +48,12 @@ export default function AssessmentsUI() {
   return (
     <div className="min-h-screen">
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8">
-        <div className="flex items-center justify-between border-b-2 border-ink px-1 py-4 sm:px-0">
+        <div className="flex items-center justify-between border-b border-line px-1 py-4 sm:px-0">
           <div className="flex items-baseline gap-3">
             <button type="button" onClick={() => navigate("/")} className="transition-opacity hover:opacity-70">
-              <span className="flex items-center gap-2 font-display text-base uppercase tracking-tight text-ink">
-                <span className="inline-block h-2.5 w-2.5 shrink-0 border-2 border-ink bg-red" />
-                idolHire
-              </span>
+              <Logo className="text-base" />
             </button>
-            <span className="hidden font-mono text-xs uppercase tracking-widest text-ink-light sm:inline">
+            <span className="hidden text-xs text-ink-light sm:inline">
               Recruiter
             </span>
           </div>
@@ -69,7 +67,7 @@ export default function AssessmentsUI() {
               <button
                 type="button"
                 onClick={onLogout}
-                className="button-brutal border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+                className="button-brutal border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
               >
                 Log out
               </button>
@@ -78,14 +76,14 @@ export default function AssessmentsUI() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4 py-10">
-          <h1 className="font-display text-3xl uppercase tracking-tight text-ink sm:text-4xl">Assessments</h1>
+          <h1 className="font-display text-3xl text-ink sm:text-4xl">Assessments</h1>
           {/* On phones the search drops to its own full-width row below the title and button. */}
           <div className="order-last w-full sm:order-none sm:min-w-[16rem] sm:flex-1 sm:w-auto">
             <CandidateSearch onSelect={setCandidateId} />
           </div>
           <Link
             to="/recruiter/assessments/new"
-            className="button-brutal inline-block border-2 border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink"
+            className="button-brutal inline-block border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink"
           >
             New Assessment
           </Link>
@@ -99,13 +97,13 @@ export default function AssessmentsUI() {
 
         <div className="grid gap-6 sm:grid-cols-2">
           {assessments.map((assessment) => (
-            <article key={assessment.id} className="border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+            <article key={assessment.id} className="border border-line bg-cream-light p-8 shadow-hard-lg">
               <div className="mb-6 flex items-start justify-between">
                 <span className="font-mono text-sm font-medium">
                   {assessment.typeOfInterview} &middot; {assessment.durationMinutes} min
                 </span>
                 <span
-                  className={`border-2 px-4 py-1 text-sm font-bold tracking-wide ${
+                  className={`border px-4 py-1 text-sm font-bold ${
                     assessment.status === "OPEN" ? "border-blue text-blue" : "border-ink/40 text-ink-light"
                   }`}
                 >
@@ -123,21 +121,21 @@ export default function AssessmentsUI() {
                 <p className="-mt-3 mb-3 text-sm text-ink-light">{assessment.questionSequence.name}</p>
               )}
               {assessment.format && (
-                <div className="mb-6 flex flex-wrap gap-2 font-mono text-[11px] font-bold uppercase tracking-widest">
-                  <span className="border-2 border-ink px-2 py-0.5">{assessment.format.total + (assessment.format.aptitude ?? 0)} questions</span>
+                <div className="mb-6 flex flex-wrap gap-2 text-[11px] font-bold ">
+                  <span className="border border-line px-2 py-0.5">{assessment.format.total + (assessment.format.aptitude ?? 0)} questions</span>
                   {assessment.format.aptitude > 0 && (
-                    <span className="border-2 border-ink px-2 py-0.5">{assessment.format.aptitude} aptitude</span>
+                    <span className="border border-line px-2 py-0.5">{assessment.format.aptitude} aptitude</span>
                   )}
-                  <span className="border-2 border-red px-2 py-0.5 text-red">{assessment.format.noAi} without AI</span>
-                  <span className="border-2 border-blue px-2 py-0.5 text-blue">{assessment.format.ai} with AI</span>
+                  <span className="border border-red px-2 py-0.5 text-red">{assessment.format.noAi} without AI</span>
+                  <span className="border border-blue px-2 py-0.5 text-blue">{assessment.format.ai} with AI</span>
                   {assessment.customQuestionCount > 0 && (
-                    <span className="border-2 border-ink/40 px-2 py-0.5 text-ink-light">{assessment.customQuestionCount} custom</span>
+                    <span className="border border-ink/40 px-2 py-0.5 text-ink-light">{assessment.customQuestionCount} custom</span>
                   )}
                 </div>
               )}
 
               <div className="mb-8 flex flex-wrap items-center gap-4">
-                <div className="flex items-center gap-3 border-2 border-ink bg-cream-dark px-3 py-1 font-mono text-sm">
+                <div className="flex items-center gap-3 border border-line bg-cream-dark px-3 py-1 font-mono text-sm">
                   <span>{assessment.token}</span>
                   <button type="button" onClick={() => copyToken(assessment.token)} className="cursor-pointer hover:underline">
                     {copied === assessment.token ? "copied" : "copy"}
@@ -150,28 +148,28 @@ export default function AssessmentsUI() {
                 <button
                   type="button"
                   onClick={() => navigate(`/recruiter/assessments/${assessment.id}`)}
-                  className="button-brutal border-[3px] border-ink bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+                  className="button-brutal border border-line bg-cream-light px-6 py-3 text-sm font-bold text-ink hover:bg-ink hover:text-cream"
                 >
                   View Results
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate(`/recruiter/assessments/${assessment.id}/comparison`)}
-                  className="button-brutal border-[3px] border-ink bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+                  className="button-brutal border border-line bg-cream-light px-6 py-3 text-sm font-bold text-ink hover:bg-ink hover:text-cream"
                 >
                   AI vs No-AI
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate(`/recruiter/assessments/${assessment.id}/monitor`)}
-                  className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink"
+                  className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink"
                 >
                   Live Dashboard
                 </button>
                 <button
                   type="button"
                   onClick={() => toggleStatus(assessment)}
-                  className="button-brutal border-2 border-ink/40 bg-cream-light px-4 py-3 text-xs font-bold uppercase tracking-wide text-ink-light hover:border-ink hover:text-ink"
+                  className="button-brutal border border-ink/40 bg-cream-light px-4 py-3 text-xs font-bold text-ink-light hover:border-line hover:text-ink"
                 >
                   {assessment.status === "OPEN" ? "Close to new candidates" : "Reopen"}
                 </button>

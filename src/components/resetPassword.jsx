@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
+import Logo from "./Logo.jsx";
 
 const inputClass =
-  "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
 
 // Landing page for the link in the password-reset email: /reset-password?token=...
 export default function ResetPassword() {
@@ -37,21 +38,18 @@ export default function ResetPassword() {
   return (
     <div className="min-h-screen">
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
-        <div className="flex items-center border-b-2 border-ink px-4 py-4 sm:px-8">
+        <div className="flex items-center border-b border-line px-4 py-4 sm:px-8">
           <button type="button" onClick={() => navigate("/")} className="transition-opacity hover:opacity-70">
-            <span className="flex items-center gap-2 font-display text-base uppercase tracking-tight text-ink">
-              <span className="inline-block h-2.5 w-2.5 shrink-0 border-2 border-ink bg-red" />
-              idolHire
-            </span>
+            <Logo className="text-base" />
           </button>
         </div>
 
-        <div className="mt-8 mx-auto max-w-sm space-y-5 border-2 border-ink bg-cream-light p-6 shadow-hard">
-          <h2 className="font-display text-lg uppercase tracking-tight text-ink">Set a new password</h2>
+        <div className="mt-8 mx-auto max-w-sm space-y-5 border border-line bg-cream-light p-6 shadow-hard">
+          <h2 className="font-display text-lg text-ink">Set a new password</h2>
 
           {done ? (
             <>
-              <div className="border-2 border-ink bg-blue/10 px-4 py-3 text-sm text-ink">
+              <div className="border border-line bg-blue/10 px-4 py-3 text-sm text-ink">
                 Password updated. You've been signed out everywhere; log in with your new password.
               </div>
               <div className="flex gap-4 text-sm">
@@ -63,11 +61,11 @@ export default function ResetPassword() {
             <p className="text-sm text-ink-light">This reset link is invalid. Request a new one from the log in page.</p>
           ) : (
             <>
-              {error && <div className="border-2 border-red bg-red/10 px-4 py-3 text-sm text-red-dark">{error}</div>}
+              {error && <div className="border border-red bg-red/10 px-4 py-3 text-sm text-red-dark">{error}</div>}
               <form onSubmit={handleSubmit} className="space-y-4">
                 {[["New password", password, setPassword], ["Confirm password", confirm, setConfirm]].map(([label, value, set]) => (
                   <label key={label} className="block space-y-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">{label}</span>
+                    <span className="text-xs font-semibold text-ink-light">{label}</span>
                     <input
                       type="password"
                       required
@@ -83,7 +81,7 @@ export default function ResetPassword() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="button-brutal inline-flex w-full items-center justify-center gap-2 border-2 border-ink bg-red px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="button-brutal inline-flex w-full items-center justify-center gap-2 border border-line bg-red px-5 py-2.5 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {loading ? "Working..." : "Update password"}
                 </button>

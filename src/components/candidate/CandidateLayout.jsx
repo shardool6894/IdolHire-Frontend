@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { api, OTHER_TAB_EVENT, releaseTab } from "../../api.js";
+import Logo from "../Logo.jsx";
 
 // Wraps every /candidate/* page except login: checks the session once, sends
 // logged-out (or wrong-role) visitors to the login page, and draws the shared
@@ -45,7 +46,7 @@ export default function CandidateLayout() {
   if (otherTab) {
     return (
       <div className="mx-auto max-w-lg p-8">
-        <h1 className="font-display text-xl uppercase text-ink">Open in another tab</h1>
+        <h1 className="font-display text-xl text-ink">Open in another tab</h1>
         <p className="mt-3 text-sm text-ink-light">
           This account is already being used in another tab or window. Only one is allowed at a time, so finish or
           close it there first. If you closed it just now, wait a moment and try again.
@@ -53,7 +54,7 @@ export default function CandidateLayout() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="button-brutal mt-5 border-2 border-ink bg-cream-light px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+          className="button-brutal mt-5 border border-line bg-cream-light px-4 py-2 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
         >
           Try again
         </button>
@@ -66,15 +67,12 @@ export default function CandidateLayout() {
   return (
     <div className="min-h-screen">
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8">
-        <div className="flex items-center justify-between border-b-2 border-ink px-1 py-4 sm:px-0">
+        <div className="flex items-center justify-between border-b border-line px-1 py-4 sm:px-0">
           <div className="flex items-baseline gap-3">
             <button type="button" onClick={() => navigate("/")} className="transition-opacity hover:opacity-70">
-              <span className="flex items-center gap-2 font-display text-base uppercase tracking-tight text-ink">
-                <span className="inline-block h-2.5 w-2.5 shrink-0 border-2 border-ink bg-red" />
-                idolHire
-              </span>
+              <Logo className="text-base" />
             </button>
-            <span className="hidden font-mono text-xs uppercase tracking-widest text-ink-light sm:inline">
+            <span className="hidden text-xs text-ink-light sm:inline">
               Candidate
             </span>
           </div>
@@ -85,7 +83,7 @@ export default function CandidateLayout() {
             <button
               type="button"
               onClick={onLogout}
-              className="button-brutal border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+              className="button-brutal border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
             >
               Log out
             </button>

@@ -43,17 +43,17 @@ export default function CandidateInbox() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl space-y-5 border-[3px] border-ink bg-cream-light p-6 shadow-hard-lg sm:p-8">
+    <section className="mx-auto max-w-2xl space-y-5 border border-line bg-cream-light p-6 shadow-hard-lg sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-2xl uppercase tracking-tight text-ink">Messages</h1>
+        <h1 className="font-display text-2xl text-ink">Messages</h1>
         {unread > 0 && !open && (
-          <span className="border-2 border-ink bg-red px-2.5 py-0.5 text-xs font-bold text-cream">{unread} new</span>
+          <span className="border border-line bg-red px-2.5 py-0.5 text-xs font-bold text-cream">{unread} new</span>
         )}
         {open && (
           <button
             type="button"
             onClick={back}
-            className="button-brutal border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+            className="button-brutal border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
           >
             Back
           </button>
@@ -85,7 +85,7 @@ export default function CandidateInbox() {
               <button
                 type="button"
                 onClick={() => setOpenId(c.recruiter.id)}
-                className="flex w-full items-center justify-between gap-3 border-2 border-ink bg-cream p-4 text-left hover:bg-cream-dark"
+                className="flex w-full items-center justify-between gap-3 border border-line bg-cream p-4 text-left hover:bg-cream-dark"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-ink">{c.recruiter.name}</span>
@@ -95,7 +95,7 @@ export default function CandidateInbox() {
                   </span>
                 </span>
                 {c.unread > 0 && (
-                  <span className="shrink-0 border-2 border-ink bg-red px-2 py-0.5 text-xs font-bold text-cream">
+                  <span className="shrink-0 border border-line bg-red px-2 py-0.5 text-xs font-bold text-cream">
                     {c.unread} new
                   </span>
                 )}

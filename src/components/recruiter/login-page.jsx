@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import GoogleButton from "../../components/GoogleButton.jsx"; // adjust path if needed
 import { api } from "../../api.js";
+import Logo from "../Logo.jsx";
 
 const ROLE = "recruiter";
 // Quick client-side check for fast feedback; the backend validates again.
 const EMAIL_RE = /^[^\s@]+@([a-z0-9-]+\.)+[a-z]{2,}$/i;
 
 const inputClass =
-  "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
 
 export default function RecruiterLoginPage() {
   const navigate = useNavigate();
@@ -109,33 +110,30 @@ export default function RecruiterLoginPage() {
     <div className="min-h-screen">
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
         {/* Top bar */}
-        <div className="flex items-center justify-between border-b-2 border-ink px-4 py-4 sm:px-8">
+        <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-8">
           <div className="flex items-baseline gap-3">
             <button
               type="button"
               onClick={() => navigate("/")}
               className="transition-opacity hover:opacity-70"
             >
-              <span className="flex items-center gap-2 font-display text-base uppercase tracking-tight text-ink">
-                <span className="inline-block h-2.5 w-2.5 shrink-0 border-2 border-ink bg-red" />
-                idolHire
-              </span>
+              <Logo className="text-base" />
             </button>
-            <span className="hidden font-mono text-xs uppercase tracking-widest text-ink-light sm:inline">
+            <span className="hidden text-xs text-ink-light sm:inline">
               Recruiter
             </span>
           </div>
         </div>
 
         <div className="mt-8">
-          <div className="mx-auto max-w-sm space-y-5 border-2 border-ink bg-cream-light p-6 shadow-hard">
+          <div className="mx-auto max-w-sm space-y-5 border border-line bg-cream-light p-6 shadow-hard">
             {checking ? (
               <p className="text-sm text-ink-light">Loading...</p>
             ) : (
               /* Login / signup */
               <>
                 <div className="space-y-1">
-                  <h2 className="font-display text-lg uppercase tracking-tight text-ink">
+                  <h2 className="font-display text-lg text-ink">
                     {mode === "login" ? "Log in" : mode === "forgot" ? "Reset password" : "Create your account"}
                   </h2>
                   <p className="text-sm text-ink-light">Recruiter account</p>
@@ -144,10 +142,10 @@ export default function RecruiterLoginPage() {
                 {mode === "forgot" && !notice && (
                   <p className="text-sm text-ink-light">Enter your email and we'll send you a link to set a new password.</p>
                 )}
-                {notice && <div className="border-2 border-ink bg-blue/10 px-4 py-3 text-sm text-ink">{notice}</div>}
+                {notice && <div className="border border-line bg-blue/10 px-4 py-3 text-sm text-ink">{notice}</div>}
 
                 {error && (
-                  <div className="border-2 border-red bg-red/10 px-4 py-3 text-sm text-red-dark">
+                  <div className="border border-red bg-red/10 px-4 py-3 text-sm text-red-dark">
                     {error}
                   </div>
                 )}
@@ -155,7 +153,7 @@ export default function RecruiterLoginPage() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {mode === "signup" && (
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
+                      <span className="text-xs font-semibold text-ink-light">
                         Full name
                       </span>
                       <input
@@ -171,7 +169,7 @@ export default function RecruiterLoginPage() {
                   )}
 
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
+                    <span className="text-xs font-semibold text-ink-light">
                       Email
                     </span>
                     <input
@@ -186,7 +184,7 @@ export default function RecruiterLoginPage() {
 
                   {mode !== "forgot" && (
                     <label className="block space-y-1.5">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">
+                      <span className="text-xs font-semibold text-ink-light">
                         Password
                       </span>
                       <input
@@ -205,7 +203,7 @@ export default function RecruiterLoginPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="button-brutal inline-flex w-full items-center justify-center gap-2 border-2 border-ink bg-red px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                    className="button-brutal inline-flex w-full items-center justify-center gap-2 border border-line bg-red px-5 py-2.5 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {loading ? "Working..." : mode === "login" ? "Log in" : mode === "forgot" ? "Send reset link" : "Sign up"}
                   </button>
@@ -230,7 +228,7 @@ export default function RecruiterLoginPage() {
                 {/* Divider */}
                 <div className="flex items-center gap-3">
                   <span className="h-0.5 flex-1 bg-ink/15" />
-                  <span className="font-mono text-xs uppercase tracking-widest text-ink-light">or</span>
+                  <span className="text-xs text-ink-light">or</span>
                   <span className="h-0.5 flex-1 bg-ink/15" />
                 </div>
 

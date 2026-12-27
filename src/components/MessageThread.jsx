@@ -8,7 +8,7 @@ import { api } from "../api.js";
 const POLL_MS = 15000;
 
 const fieldClass =
-  "w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
 
 const isHttpUrl = (v) => /^https?:\/\//i.test(v);
 
@@ -30,15 +30,15 @@ function MeetingCode({ code, mine }) {
   }
 
   return (
-    <div className="mt-2 space-y-1 border-2 border-ink bg-cream-light p-2 text-ink">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-ink-light">Meeting code</p>
+    <div className="mt-2 space-y-1 border border-line bg-cream-light p-2 text-ink">
+      <p className="text-[10px] font-bold text-ink-light">Meeting code</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="break-all font-mono text-sm font-medium">{code}</span>
-        <button type="button" onClick={copy} className="text-xs font-bold uppercase underline">
+        <button type="button" onClick={copy} className="text-xs font-bold underline">
           {copied ? "Copied" : "Copy"}
         </button>
         {isHttpUrl(code) && (
-          <a href={code} target="_blank" rel="noopener noreferrer" className="text-xs font-bold uppercase underline">
+          <a href={code} target="_blank" rel="noopener noreferrer" className="text-xs font-bold underline">
             {mine ? "Open link" : "Join"}
           </a>
         )}
@@ -113,7 +113,7 @@ export default function MessageThread({ path, viewer, canAttachCode = false, emp
       <div
         ref={listRef}
         aria-live="polite"
-        className="max-h-[45vh] min-h-[10rem] space-y-3 overflow-y-auto border-2 border-ink bg-cream p-3"
+        className="max-h-[45vh] min-h-[10rem] space-y-3 overflow-y-auto border border-line bg-cream p-3"
       >
         {loading && <p className="text-sm text-ink-light">Loading messages...</p>}
         {!loading && loadError && <p className="text-sm font-semibold text-red">{loadError}</p>}
@@ -124,7 +124,7 @@ export default function MessageThread({ path, viewer, canAttachCode = false, emp
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[85%] border-2 border-ink px-3 py-2 text-sm ${
+                className={`max-w-[85%] border border-line px-3 py-2 text-sm ${
                   mine ? "bg-blue text-cream" : "bg-cream-light text-ink"
                 }`}
               >
@@ -140,7 +140,7 @@ export default function MessageThread({ path, viewer, canAttachCode = false, emp
       <form onSubmit={send} className="space-y-3">
         {canAttachCode && (
           <label className="block space-y-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Meeting code or link (optional)</span>
+            <span className="text-xs font-semibold text-ink-light">Meeting code or link (optional)</span>
             <input
               className={`${fieldClass} font-mono`}
               maxLength={200}
@@ -153,7 +153,7 @@ export default function MessageThread({ path, viewer, canAttachCode = false, emp
           </label>
         )}
         <label className="block space-y-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-ink-light">Message</span>
+          <span className="text-xs font-semibold text-ink-light">Message</span>
           <textarea
             className={`${fieldClass} min-h-[72px] resize-y`}
             maxLength={1000}
@@ -173,7 +173,7 @@ export default function MessageThread({ path, viewer, canAttachCode = false, emp
         <button
           type="submit"
           disabled={!canSend}
-          className="button-brutal inline-flex w-full items-center justify-center border-[3px] border-ink bg-red px-5 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="button-brutal inline-flex w-full items-center justify-center border border-line bg-red px-5 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
         >
           {sending ? "Sending..." : "Send"}
         </button>

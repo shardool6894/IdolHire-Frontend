@@ -117,7 +117,7 @@ export default function CandidateSearch({ onSelect }) {
         autoComplete="off"
         spellCheck={false}
         placeholder="Search candidates by name"
-        className="w-full border-[3px] border-ink bg-cream-light px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/60 focus:border-blue focus:ring-2 focus:ring-blue/30"
+        className="w-full border border-line bg-cream-light px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/60 focus:border-blue focus:ring-2 focus:ring-blue/30"
         value={query}
         onFocus={handleFocus}
         onChange={(e) => {
@@ -128,9 +128,9 @@ export default function CandidateSearch({ onSelect }) {
       />
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 border-[3px] border-ink bg-cream-light shadow-hard-lg">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 border border-line bg-cream-light shadow-hard-lg">
           {showingRecent && rows.length > 0 && (
-            <p className="border-b-2 border-ink px-4 py-2 text-xs font-semibold uppercase tracking-wide text-ink-light">
+            <p className="border-b border-line px-4 py-2 text-xs font-semibold text-ink-light">
               Recent conversations
             </p>
           )}
@@ -155,7 +155,7 @@ export default function CandidateSearch({ onSelect }) {
                   {row.sub && <span className="block truncate text-xs text-ink-light">{row.sub}</span>}
                 </span>
                 {row.unread > 0 && (
-                  <span className="shrink-0 border-2 border-ink bg-red px-2 py-0.5 text-xs font-bold text-cream">
+                  <span className="shrink-0 border border-line bg-red px-2 py-0.5 text-xs font-bold text-cream">
                     {row.unread} new
                   </span>
                 )}

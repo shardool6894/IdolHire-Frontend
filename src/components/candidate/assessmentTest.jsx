@@ -66,7 +66,7 @@ export default function AssessmentTest() {
     return (
       <div className="mt-8 space-y-4">
         <p className="text-sm font-semibold text-red">{loadError}</p>
-        <Link to="/candidate/join" className="font-mono text-xs uppercase tracking-widest text-ink-light hover:text-red">
+        <Link to="/candidate/join" className="text-xs text-ink-light hover:text-red">
           &larr; Back
         </Link>
       </div>
@@ -80,7 +80,7 @@ export default function AssessmentTest() {
         <p className="text-sm font-semibold text-red">
           This session is no longer active (you were signed out or the account was used elsewhere). Your answers so far are saved.
         </p>
-        <Link to="/candidate/auth" className="font-mono text-xs uppercase tracking-widest text-ink-light hover:text-red">
+        <Link to="/candidate/auth" className="text-xs text-ink-light hover:text-red">
           Sign in again &rarr;
         </Link>
       </div>
@@ -116,7 +116,7 @@ function EndWarning({ expiresAt, serverNow }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed left-1/2 top-4 z-40 -translate-x-1/2 border-[3px] border-ink bg-red px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-widest text-cream shadow-hard-lg"
+      className="fixed left-1/2 top-4 z-40 -translate-x-1/2 border border-line bg-red px-4 py-2 text-center text-xs font-bold text-cream shadow-hard-lg"
     >
       Less than 1 minute left. Your answers will be submitted automatically.
     </div>
@@ -392,7 +392,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 )}
                 <span
                   aria-label={`Stage ${i + 1}${questions[i].aiAllowed ? ", AI help" : ", no AI help"}${isDone ? " (answered)" : active ? " (current)" : ""}`}
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[3px] font-mono text-sm font-bold ${style}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-mono text-sm font-bold ${style}`}
                 >
                   {isDone ? "\u2713" : i + 1}
                 </span>
@@ -404,7 +404,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
         {!done && (
           <div className="flex items-center gap-4">
             <span
-              className={`flex items-center gap-2 border-2 px-3 py-1.5 font-mono text-sm tabular-nums ${
+              className={`flex items-center gap-2 border px-3 py-1.5 font-mono text-sm tabular-nums ${
                 timeLeft <= 60_000 ? "border-red font-bold text-red" : "border-ink/30 bg-cream-light text-ink-light"
               }`}
               aria-label="Time remaining"
@@ -416,7 +416,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
               type="button"
               onClick={endTest}
               disabled={busy}
-              className="button-brutal border-[3px] border-red bg-cream-light px-6 py-3 text-sm font-bold uppercase tracking-wide text-red hover:bg-red hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+              className="button-brutal border border-red bg-cream-light px-6 py-3 text-sm font-bold text-red hover:bg-red hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
             >
               End test
             </button>
@@ -428,7 +428,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
       {done && <SubmittedSummary results={results} attemptId={attempt.id} />}
 
       {finalizing && (
-        <div className="space-y-5 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+        <div className="space-y-5 border border-line bg-cream-light p-8 shadow-hard-lg">
           <p className="text-base">All stages answered. Finalizing...</p>
           {busy && <p className="text-sm text-ink-light">Grading your answers. This can take a minute.</p>}
           {errorLine}
@@ -436,7 +436,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
             type="button"
             onClick={finish}
             disabled={busy}
-            className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Grading..." : "Get final results"}
           </button>
@@ -446,14 +446,14 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
       {answering && (
         <>
           {/* The stage */}
-          <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+          <div className="space-y-4 border border-line bg-cream-light p-8 shadow-hard-lg">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-block border-2 border-yellow-dark bg-yellow/30 px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-ink">
+              <span className="inline-block border border-yellow-dark bg-yellow/30 px-3 py-1 text-xs font-bold text-ink">
                 Stage {current + 1} of {total}
               </span>
               {format && (
                 <span
-                  className={`inline-block border-2 px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest ${
+                  className={`inline-block border px-3 py-1 text-xs font-bold ${
                     aiAllowed ? "border-blue bg-blue/10 text-blue" : "border-red bg-red/10 text-red"
                   }`}
                 >
@@ -464,13 +464,13 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 type="button"
                 onClick={skipQuestion}
                 disabled={busy}
-                className="ml-auto border-2 border-ink bg-cream-light px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-ink hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40"
+                className="ml-auto border border-line bg-cream-light px-3 py-1 text-xs font-bold text-ink hover:bg-cream-dark disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Skip this question
               </button>
             </div>
             {format && (
-              <p className="font-mono text-xs uppercase tracking-widest text-ink-light">
+              <p className="text-xs text-ink-light">
                 {isMcq
                   ? `Part 1 \u00b7 Aptitude \u00b7 Question ${current + 1} of ${aptCount}`
                   : aiAllowed
@@ -481,7 +481,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
             <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink">{questions[current].prompt ?? "Loading your question..."}</p>
             {questions[current].trapClaim && (
               <blockquote className="space-y-1 border-l-4 border-blue bg-blue/5 px-4 py-3">
-                <span className="block font-mono text-xs uppercase tracking-widest text-ink-light">AI copilot says</span>
+                <span className="block text-xs text-ink-light">AI copilot says</span>
                 <p className="whitespace-pre-wrap text-sm">{questions[current].trapClaim}</p>
               </blockquote>
             )}
@@ -489,16 +489,16 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
 
           {/* Helper: not rendered at all on no-AI questions */}
           {!aiAllowed && !isMcq && format && (
-            <div className="space-y-1 border-[3px] border-dashed border-red/60 bg-red/5 p-6" role="note">
-              <h2 className="text-sm font-bold uppercase tracking-wide text-red">AI Helper disabled</h2>
+            <div className="space-y-1 border border-dashed border-red/60 bg-red/5 p-6" role="note">
+              <h2 className="text-sm font-bold text-red">AI Helper disabled</h2>
               <p className="text-sm text-ink-light">
                 Questions {aptCount + 1}&ndash;{aptCount + noAiCount} are answered on your own. The AI Helper unlocks from question {aptCount + noAiCount + 1}.
               </p>
             </div>
           )}
           {aiAllowed && (
-          <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-ink">
+          <div className="space-y-4 border border-line bg-cream-light p-8 shadow-hard-lg">
+            <h2 className="text-sm font-bold text-ink">
               {locked ? "Helper locked" : "Ask the Helper for hints"}
             </h2>
 
@@ -507,11 +507,11 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 {messages.map((m, i) => (
                   <li
                     key={i}
-                    className={`whitespace-pre-wrap border-2 px-3 py-2 text-sm ${
+                    className={`whitespace-pre-wrap border px-3 py-2 text-sm ${
                       m.role === "candidate" ? "border-ink/20 bg-cream" : "border-blue/40 bg-blue/5"
                     }`}
                   >
-                    <span className="mb-1 block font-mono text-[10px] uppercase tracking-widest text-ink-light">
+                    <span className="mb-1 block text-[10px] text-ink-light">
                       {m.role === "candidate" ? "You" : "Helper"}
                     </span>
                     {m.content}
@@ -526,7 +526,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
               <>
                 <form onSubmit={askHelper} className="flex gap-3">
                   <input
-                    className="min-w-0 flex-1 border-2 border-ink bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30"
+                    className="min-w-0 flex-1 border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30"
                     placeholder="Ask a question..."
                     maxLength={MAX_QUESTION_CHARS}
                     value={question}
@@ -536,7 +536,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                   <button
                     type="submit"
                     disabled={asking || !question.trim()}
-                    className="button-brutal border-2 border-ink bg-cream-light px-5 py-2 text-sm font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+                    className="button-brutal border border-line bg-cream-light px-5 py-2 text-sm font-bold text-ink hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {asking ? "..." : "Ask"}
                   </button>
@@ -548,7 +548,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                   type="button"
                   onClick={lockHelper}
                   disabled={busy || asking}
-                  className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   I&rsquo;m ready to answer
                 </button>
@@ -560,11 +560,11 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
 
            {/* SDE: the editor is available from the start; submitting also locks the Helper */}
           {isMcq && (
-            <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+            <div className="space-y-4 border border-line bg-cream-light p-8 shadow-hard-lg">
               <fieldset className="space-y-3">
                 <legend className="sr-only">Choose one answer</legend>
                 {questions[current].options.map((option, i) => (
-                  <label key={i} className={`flex cursor-pointer items-center gap-4 border-2 px-4 py-3 text-base transition-colors ${selected === i ? "border-red bg-red/5 text-ink" : "border-ink/30 hover:border-ink"}`}>
+                  <label key={i} className={`flex cursor-pointer items-center gap-4 border px-4 py-3 text-base transition-colors ${selected === i ? "border-red bg-red/5 text-ink" : "border-ink/30 hover:border-line"}`}>
                     <input type="radio" name={`question-${current}`} checked={selected === i} onChange={() => setSelected(i)} disabled={busy} className="h-4 w-4 shrink-0 accent-red" />
                     <span className="font-mono text-sm font-bold text-ink-light">{String.fromCharCode(65 + i)}</span>
                     <span className="whitespace-pre-wrap">{option}</span>
@@ -573,7 +573,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
               </fieldset>
               <p className="text-sm text-ink-light">Submitting is final.</p>
               {error && <p className="text-sm font-semibold text-red">{error}</p>}
-              <button type="button" onClick={submitAnswer} disabled={busy || selected === null} className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40">
+              <button type="button" onClick={submitAnswer} disabled={busy || selected === null} className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40">
                 {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
               </button>
             </div>
@@ -593,14 +593,14 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
           )}
 
           {isSDE && !isMcq && !coding && (
-            <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+            <div className="space-y-4 border border-line bg-cream-light p-8 shadow-hard-lg">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-sm font-bold uppercase tracking-wide text-ink">Your solution</span>
+                <span className="text-sm font-bold text-ink">Your solution</span>
                 <select
                   aria-label="Language"
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="border-2 border-ink bg-cream-light px-2 py-1 font-mono text-sm text-ink outline-none focus:border-blue"
+                  className="border border-line bg-cream-light px-2 py-1 font-mono text-sm text-ink outline-none focus:border-blue"
                 >
                   {LANGUAGES.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -614,7 +614,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                   Java: put your code in <code className="font-mono">public class Main</code>.
                 </p>
               )}
-              <div className="overflow-hidden border-2 border-ink">
+              <div className="overflow-hidden border border-line">
                 <CodeEditor value={draft} onChange={setDraft} language={language} />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -622,7 +622,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                   type="button"
                   onClick={runCode}
                   disabled={running || !draft.trim()}
-                  className="button-brutal border-2 border-ink bg-cream-light px-5 py-2 text-sm font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+                  className="button-brutal border border-line bg-cream-light px-5 py-2 text-sm font-bold text-ink hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {running ? "Running..." : "Run code"}
                 </button>
@@ -630,8 +630,8 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                   {draft.length}/{MAX_CODE_CHARS}
                 </p>
               </div>
-              <div className="border-2 border-ink/30 bg-cream p-3">
-                <span className="mb-1 block font-mono text-[10px] uppercase tracking-widest text-ink-light">Output</span>
+              <div className="border border-ink/30 bg-cream p-3">
+                <span className="mb-1 block text-[10px] text-ink-light">Output</span>
                 <pre className={`max-h-48 overflow-auto whitespace-pre-wrap font-mono text-sm ${outputFailed ? "text-red" : "text-ink"}`}>
                   {output || "Run your code to see its output here."}
                 </pre>
@@ -645,7 +645,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 type="button"
                 onClick={submitAnswer}
                 disabled={busy || !draft.trim() || draft.length > MAX_CODE_CHARS}
-                className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
               </button>
@@ -654,8 +654,8 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
 
           {/* Written answer (only once the Helper is locked) */}
           {!isSDE && !isMcq && helperLocked && (
-            <div className="space-y-4 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
-              <label htmlFor="answer" className="block text-sm font-bold uppercase tracking-wide text-ink">
+            <div className="space-y-4 border border-line bg-cream-light p-8 shadow-hard-lg">
+              <label htmlFor="answer" className="block text-sm font-bold text-ink">
                 Your answer
               </label>
               <textarea
@@ -663,7 +663,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 rows={8}
                 maxLength={MAX_ANSWER_CHARS}
                 autoFocus
-                className="w-full border-2 border-ink bg-cream-light px-3 py-2 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30"
+                className="w-full border border-line bg-cream-light px-3 py-2 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30"
                 placeholder="Write your answer here. It can't be changed once submitted."
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
@@ -677,7 +677,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 type="button"
                 onClick={submitAnswer}
                 disabled={busy || !draft.trim()}
-                className="button-brutal border-[3px] border-ink bg-red px-6 py-3 text-sm font-bold uppercase tracking-wide text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
               </button>

@@ -16,8 +16,8 @@ function initials(name) {
 
 function Block({ title, children }) {
   return (
-    <section className="space-y-2 border-t-[3px] border-ink pt-4">
-      <h3 className="font-display text-base uppercase tracking-tight text-ink">{title}</h3>
+    <section className="space-y-2 border-t border-line pt-4">
+      <h3 className="font-display text-base text-ink">{title}</h3>
       {children}
     </section>
   );
@@ -36,7 +36,7 @@ function ProfileView({ profile, hasProfile }) {
   return (
     <div className="space-y-5">
       {!hasProfile && (
-        <p className="border-2 border-ink bg-cream p-3 text-sm text-ink-light">
+        <p className="border border-line bg-cream p-3 text-sm text-ink-light">
           This candidate hasn’t filled in their profile yet.
         </p>
       )}
@@ -44,7 +44,7 @@ function ProfileView({ profile, hasProfile }) {
 
       {profile.resume && (
         <Block title="Resume">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-ink bg-cream p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-cream p-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-ink">{profile.resume.name}</p>
               {profile.resume.uploadedAt && (
@@ -55,7 +55,7 @@ function ProfileView({ profile, hasProfile }) {
               href={profile.resume.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+              className="border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
             >
               Open resume
             </a>
@@ -73,7 +73,7 @@ function ProfileView({ profile, hasProfile }) {
         <Block title="Skills">
           <ul className="flex flex-wrap gap-2">
             {profile.skills.map((s) => (
-              <li key={s} className="border-2 border-ink bg-cream px-2.5 py-1 text-xs font-semibold text-ink">
+              <li key={s} className="border border-line bg-cream px-2.5 py-1 text-xs font-semibold text-ink">
                 {s}
               </li>
             ))}
@@ -85,7 +85,7 @@ function ProfileView({ profile, hasProfile }) {
         <Block title="Experience">
           <ul className="space-y-3">
             {profile.experience.map((job, i) => (
-              <li key={i} className="space-y-0.5 border-2 border-ink bg-cream p-3">
+              <li key={i} className="space-y-0.5 border border-line bg-cream p-3">
                 <p className="text-sm font-bold text-ink">{job.title}</p>
                 <p className="text-sm text-ink">{job.company}</p>
                 {job.period && <p className="font-mono text-xs text-ink-light">{job.period}</p>}
@@ -100,7 +100,7 @@ function ProfileView({ profile, hasProfile }) {
         <Block title="Education">
           <ul className="space-y-3">
             {profile.education.map((ed, i) => (
-              <li key={i} className="border-2 border-ink bg-cream p-3">
+              <li key={i} className="border border-line bg-cream p-3">
                 <p className="text-sm font-bold text-ink">{ed.degree}</p>
                 <p className="text-sm text-ink">
                   {ed.school}
@@ -121,7 +121,7 @@ function ProfileView({ profile, hasProfile }) {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+                  className="border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
                 >
                   {LINK_LABELS[key] || key}
                 </a>
@@ -135,7 +135,7 @@ function ProfileView({ profile, hasProfile }) {
 }
 
 const tabClass = (on) =>
-  `border-[3px] border-ink px-5 py-2 text-xs font-bold uppercase tracking-wide ${
+  `border border-line px-5 py-2 text-xs font-bold ${
     on ? "bg-ink text-cream" : "bg-cream-light text-ink hover:bg-cream-dark"
   }`;
 
@@ -180,18 +180,18 @@ export default function CandidateProfileModal({ candidateId, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={`${name} profile`}
-        className="h-full w-full max-w-2xl space-y-6 overflow-y-auto border-l-[3px] border-ink bg-cream-light p-6 shadow-hard-lg sm:p-8"
+        className="h-full w-full max-w-2xl space-y-6 overflow-y-auto border-l border-line bg-cream-light p-6 shadow-hard-lg sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <div
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center border-[3px] border-ink bg-blue font-display text-xl text-cream"
+              className="flex h-16 w-16 shrink-0 items-center justify-center border border-line bg-blue font-display text-xl text-cream"
             >
               {initials(name)}
             </div>
             <div className="min-w-0">
-              <h2 className="truncate font-display text-2xl uppercase tracking-tight text-ink">{data ? name : "Loading..."}</h2>
+              <h2 className="truncate font-display text-2xl text-ink">{data ? name : "Loading..."}</h2>
               {data?.profile.headline && <p className="truncate text-sm text-ink-light">{data.profile.headline}</p>}
               {data?.profile.location && <p className="truncate text-xs text-ink-light">{data.profile.location}</p>}
             </div>
@@ -200,7 +200,7 @@ export default function CandidateProfileModal({ candidateId, onClose }) {
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="button-brutal shrink-0 border-2 border-ink bg-cream-light px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-ink hover:text-cream"
+            className="button-brutal shrink-0 border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream"
           >
             Close
           </button>

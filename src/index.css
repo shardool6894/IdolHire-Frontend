@@ -1,24 +1,55 @@
 @import "tailwindcss";
 
-/* Brutalist / editorial light theme: cream base, ink text and borders, red /
-   blue / yellow accents. Replaces the old dark "conductor" theme entirely --
-   this design is light-only, no dark-mode tokens. */
+/* "Drafting table" theme: cool paper, petrol ink, thin lines and solids that sit on a visible edge, matching
+   the isometric line drawing on the homepage. The colour names are older than the palette:
+   cream = paper, red = the vermilion action/error colour. */
 @theme {
-  --color-cream: #f3eee2;
-  --color-cream-light: #fbf9f4;
-  --color-cream-dark: #eae2ce;
-  --color-ink: #161410;
-  --color-ink-light: #2b2721;
-  --color-red: #b02a1c;
-  --color-red-dark: #8f2115;
-  --color-blue: #254edb;
-  --color-blue-dark: #1b39a8;
-  --color-yellow: #f5b700;
-  --color-yellow-dark: #e0a600;
+  --color-cream: #e8edef;
+  --color-cream-light: #fafcfc;
+  --color-cream-dark: #d9e1e4;
+  --color-ink: #10272f;
+  --color-ink-light: #465d66;
+  --color-line: #6d858f;
+  --color-lo-line: #a9bcc3;
+  --color-red: #b93d17;
+  --color-red-dark: #8c2a0c;
+  --color-blue: #14647d;
+  --color-blue-dark: #0e4a5d;
+  --color-yellow: #e2a62b;
+  --color-yellow-dark: #9a6b08;
 
-  --font-display: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Dark mode: the same names with night values, set by public/theme.js and the button. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-cream: #0c171c;
+  --color-cream-light: #13232a;
+  --color-cream-dark: #1d323b;
+  --color-ink: #e6eef0;
+  --color-ink-light: #9fb4bc;
+  --color-line: #587580;
+  --color-lo-line: #3b545d;
+  --color-red: #f07a52;
+  --color-red-dark: #ffab8f;
+  --color-blue: #63bdd8;
+  --color-blue-dark: #9bd6e8;
+  --color-yellow: #f0bc4a;
+  --color-yellow-dark: #f5cd76;
+}
+/* Behind dialogs the page dims in both themes. */
+:root[data-theme="dark"] .fixed.inset-0 {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+/* The theme wipe draws the new page over the old one itself, so the default cross-fade is off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 body {
@@ -29,60 +60,84 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Rounded corners everywhere a box is fully outlined; any rounded-* utility still wins. */
+@layer base {
+  button,
+  input,
+  textarea,
+  select,
+  .border {
+    border-radius: 10px;
+  }
+  article.border,
+  .shadow-hard,
+  .shadow-hard-lg {
+    border-radius: 18px;
+  }
+}
+
+.font-display {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
 ::selection {
-  background: rgba(37, 78, 219, 0.25);
-  color: var(--color-ink);
+  background: rgba(20, 100, 125, 0.25);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-blue);
+  outline: 2px solid var(--color-blue);
   outline-offset: 3px;
 }
 
-/* Signature hard offset block shadow -- no blur, used on cards and elevated
-   panels instead of a soft/blurred box-shadow. */
-.shadow-hard {
-  box-shadow: 6px 6px 0 0 var(--color-ink);
-}
+/* A panel sits on a second sheet, like a solid seen from above and to the side. */
+.shadow-hard,
 .shadow-hard-lg {
-  box-shadow: 8px 8px 0 0 var(--color-ink);
+  box-shadow:
+    5px 5px 0 -1px var(--color-cream-dark),
+    5px 5px 0 0 var(--color-line);
 }
 
-/* Shared hover-shift interaction: element lifts up-left and its hard shadow
-   grows on hover, flattens on press. Used by buttons and other clickable
-   brutalist blocks (e.g. the landing role cards). */
+/* Buttons stand on their edge and sink into it when pressed. */
 .button-brutal {
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  box-shadow: 0 3px 0 0 var(--color-line);
   transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 140ms ease-out,
+    box-shadow 140ms ease-out,
+    background-color 140ms ease-out,
+    color 140ms ease-out;
 }
-.button-brutal:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 0 var(--color-ink);
+.button-brutal:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 0 var(--color-line);
 }
-.button-brutal:active {
-  transform: translate(0, 0);
-  box-shadow: 0 0 0 0 var(--color-ink);
+.button-brutal:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--color-line);
 }
 
-/* Subtle graph-paper texture, for hero/landing-type sections only -- not
-   meant to appear behind dense forms/dashboards. */
+/* Isometric paper: two sets of 30-degree lines. Landing page only. */
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgba(22, 20, 16, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(22, 20, 16, 0.06) 1px, transparent 1px);
-  background-size: 56px 56px;
+    repeating-linear-gradient(30deg, color-mix(in srgb, var(--color-ink) 6%, transparent) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(-30deg, color-mix(in srgb, var(--color-ink) 6%, transparent) 0 1px, transparent 1px 34px);
 }
 
-/* Reveal-on-mount fade, for landing-page hero content only -- functional
-   screens (forms/dashboards/interview flow) stay animation-free. */
+/* Colours of the homepage drawing. */
+.field-stage[data-hairline] {
+  --hl-plate: var(--color-cream-light);
+  --hl-lo: var(--color-lo-line);
+  --hl-mid: #6d858f;
+  --hl-edge: var(--color-ink);
+  --hl-hi: var(--color-red);
+  --hairline-stroke: 1.4;
+}
+
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -90,13 +145,72 @@ body {
   }
 }
 .reveal {
-  animation: reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: reveal-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.reveal-delay-1 {
-  animation-delay: 90ms;
+
+/* Interaction feedback. Opacity and translate only, and nothing keeps a transform after it lands, so
+   fixed-position dialogs inside these boxes are unaffected. */
+.shadow-hard,
+.shadow-hard-lg {
+  background-image: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), rgba(20, 100, 125, 0.09), transparent 70%);
 }
-.reveal-delay-2 {
-  animation-delay: 180ms;
+article.shadow-hard-lg {
+  transition: translate 180ms ease-out, border-color 180ms ease-out;
+}
+article.shadow-hard-lg:hover {
+  translate: 0 -4px;
+  border-color: var(--color-ink);
+}
+tbody tr {
+  transition: background-color 140ms ease-out;
+}
+tbody tr:hover {
+  background-color: rgba(20, 100, 125, 0.08);
+}
+input,
+textarea,
+select {
+  transition: box-shadow 160ms ease-out, border-color 160ms ease-out;
+}
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 3px 0 0 var(--color-blue);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.swap {
+  animation: appear 260ms ease-out backwards;
+}
+/* Cards only slide: their text is readable even if the animation is slow to run. */
+@keyframes settle {
+  from {
+    translate: 0 8px;
+  }
+}
+article.shadow-hard-lg,
+.shadow-hard {
+  animation: settle 260ms ease-out backwards;
+}
+article.shadow-hard-lg:nth-child(2) {
+  animation-delay: 60ms;
+}
+article.shadow-hard-lg:nth-child(n + 3) {
+  animation-delay: 120ms;
+}
+
+/* Sections rise in as they scroll into view, where the browser supports it. */
+@supports (animation-timeline: view()) {
+  .reveal-on-scroll {
+    animation: appear linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 30%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

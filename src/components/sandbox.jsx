@@ -1,3 +1,4 @@
+import { useTheme } from "../theme.js";
 import CodeMirror, { keymap } from "@uiw/react-codemirror";
 import { indentWithTab } from "@codemirror/commands";
 import { javascript } from "@codemirror/lang-javascript";
@@ -16,11 +17,12 @@ const EXTENSIONS = {
 
 // Code editor with syntax highlighting. Keyboard note: Tab indents here; press Esc then Tab to move focus out.
 export default function CodeEditor({ value = "", onChange, language, height = "340px" }) {
+  const theme = useTheme();
   return (
     <CodeMirror
       value={value}
       height={height}
-      theme="light"
+      theme={theme}
       extensions={EXTENSIONS[language] ?? [TAB]}
       onChange={onChange}
       basicSetup={{ tabSize: 2 }}

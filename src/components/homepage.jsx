@@ -1,66 +1,93 @@
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import Faq from "./Faq.jsx";
+import SiteFooter from "./SiteFooter.jsx";
+import SiteHeader from "./SiteHeader.jsx";
+import FieldFigure from "./FieldFigure.jsx";
+import Lens from "./Lens.jsx";
 
-function RoleCard({ tone, eyebrow, title, description, cta, onClick }) {
-  const hover = tone === "red" ? "hover:border-red" : "hover:border-blue";
-  const ctaColor = tone === "red" ? "text-red" : "text-blue";
+const SKILLS = [
+  ["Knowledge", "What you know", "Aptitude, written and coding questions, answered alone against the clock."],
+  ["Understanding", "Why it works", "Follow-up questions can build on your own answer, so explaining yourself matters as much as being right."],
+  ["Prompting", "How you ask", "Where the AI Helper is open, use it. Recruiters read what you asked and see how you steered it."],
+];
 
+const primary = "button-brutal inline-block border border-line bg-red px-6 py-3 font-semibold text-cream-light";
+const secondary = "button-brutal inline-block border border-line bg-cream-light px-6 py-3 font-semibold text-ink";
+
+// Three doors: the one under the pointer (or tapped, or focused) swings wide and the others fold to their name.
+function Doors() {
+  const [open, setOpen] = useState(0);
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`button-brutal group flex flex-col items-start gap-4 border-2 border-ink bg-cream-light p-6 text-left ${hover}`}
-    >
-      <span className="font-mono text-xs uppercase tracking-widest text-ink-light">{eyebrow}</span>
-      <h2 className="font-display text-xl uppercase tracking-tight text-ink">{title}</h2>
-      <p className="text-sm leading-relaxed text-ink-light">{description}</p>
-      <span className={`mt-2 flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide ${ctaColor}`}>
-        {cta}
-        <span className="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
-      </span>
-    </button>
+    <div className="flex flex-col gap-3 md:h-72 md:flex-row">
+      {SKILLS.map(([name, short, text], i) => (
+        <button
+          key={name}
+          type="button"
+          aria-expanded={open === i}
+          onClick={() => setOpen(i)}
+          onFocus={() => setOpen(i)}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}
+          className={`flex min-w-0 basis-0 flex-col justify-between gap-4 border border-line p-6 text-left transition-all duration-500 max-md:basis-auto ${
+            open === i ? "bg-ink text-cream md:grow-[3]" : "bg-cream-light md:grow"
+          }`}
+        >
+          <span className="font-display text-xl sm:text-2xl">{name}</span>
+          {open === i ? (
+            <span className="swap block">
+              <span className="block font-display text-3xl sm:text-4xl">{short}</span>
+              <span className="mt-3 block max-w-md leading-relaxed opacity-80">{text}</span>
+            </span>
+          ) : (
+            <span className="text-3xl" aria-hidden="true">+</span>
+          )}
+        </button>
+      ))}
+    </div>
   );
 }
 
 export default function Homepage() {
-  const navigate = useNavigate();
+  const { hash, key } = useLocation();
+  // The router doesn't scroll to "/#faq" by itself.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, key]);
 
   return (
     <div className="bg-grid min-h-screen">
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
-        <div className="reveal flex items-center gap-2 pb-10">
-          <span className="inline-block h-3.5 w-3.5 shrink-0 border-2 border-ink bg-red" />
-          <span className="font-mono text-xs uppercase tracking-widest text-ink-light">idolHire</span>
-        </div>
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+        <SiteHeader />
 
-        <div className="reveal reveal-delay-1 space-y-4 pb-12">
-          <h1 className="max-w-xl font-display text-4xl uppercase leading-tight tracking-tight text-ink sm:text-5xl">
-            Practice the interview an AI can&rsquo;t talk you through.
-          </h1>
-          <p className="max-w-lg text-base leading-relaxed text-ink-light">
-            Written scenarios, coding challenges and each interview opening with a multiple-choice aptitude round, all against the clock.
-            Use the AI Helper for hints, but it locks the moment you commit to an answer.
-          </p>
-        </div>
+        <main className="pb-20">
+          <section className="grid items-center gap-8 py-8 lg:grid-cols-[1fr_1.1fr] lg:py-14">
+            <div className="reveal space-y-7">
+              <h1 className="font-display text-4xl leading-[1.05] sm:text-6xl">An AI model is only as smart as its user.</h1>
+              <p className="max-w-md text-lg leading-relaxed text-ink-light">
+                idolHire hires people for what they know, what they understand and how well they prompt.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Link to="/recruiter/auth" className={primary}>Run an assessment</Link>
+                <Link to="/candidate/auth" className={secondary}>Take an assessment</Link>
+              </div>
+            </div>
+            <FieldFigure />
+          </section>
 
-        <div className="reveal reveal-delay-2 grid gap-5 sm:grid-cols-2">
-          <RoleCard
-            tone="red"
-            eyebrow="Recruiter"
-            title="Run an assessment"
-            description="Pick a question sequence, set a time limit, and share a link. Review scores as candidates finish."
-            cta="Continue as recruiter"
-            onClick={() => navigate("/recruiter/auth")}
-          />
-          <RoleCard
-            tone="blue"
-            eyebrow="Candidate"
-            title="Take an assessment"
-            description="Join with the token your recruiter sent you, then work through the interview against the clock."
-            cta="Continue as candidate"
-            onClick={() => navigate("/candidate/auth")}
-          />
-        </div>
+          <section className="reveal-on-scroll py-12">
+            <h2 className="mb-6 font-display text-3xl">Look beneath the surface</h2>
+            <Lens />
+          </section>
+
+          <section className="reveal-on-scroll py-12">
+            <h2 className="mb-6 font-display text-3xl">Three things worth hiring for</h2>
+            <Doors />
+          </section>
+
+          <Faq />
+        </main>
       </div>
+      <SiteFooter />
     </div>
   );
 }

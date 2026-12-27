@@ -9,7 +9,7 @@ const POLL_GIVE_UP_MS = 5 * 60 * 1000;
 function Section({ title, children }) {
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-bold uppercase tracking-wide text-ink">{title}</h3>
+      <h3 className="text-sm font-bold text-ink">{title}</h3>
       {children}
     </div>
   );
@@ -50,9 +50,9 @@ export default function SubmittedSummary({ results: submitted, attemptId, showAi
   const flags = results?.flags;
   const usage = results?.aiUsage;
   return (
-    <div className="space-y-6 border-[3px] border-ink bg-cream-light p-8 shadow-hard-lg">
+    <div className="space-y-6 border border-line bg-cream-light p-8 shadow-hard-lg">
       <div className="space-y-2">
-        <h2 className="font-display text-xl uppercase tracking-tight text-ink">Test submitted</h2>
+        <h2 className="font-display text-xl text-ink">Test submitted</h2>
         <p className="text-base">Your responses have been sent to the recruiter.</p>
       </div>
 

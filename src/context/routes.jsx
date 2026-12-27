@@ -17,9 +17,12 @@ const AiComparison = lazy(() => import("../components/recruiter/aiComparison.jsx
 const JoinAssessment = lazy(() => import("../components/candidate/joinAssessment.jsx"));
 const AssessmentTest = lazy(() => import("../components/candidate/assessmentTest.jsx"));
 
+const infoPage = (name) => lazy(() => import("../components/InfoPages.jsx").then((m) => ({ default: m[name] })));
+const About = infoPage("About");
+
 function PageLoading() {
   return (
-    <p role="status" aria-live="polite" className="p-8 font-mono text-xs uppercase tracking-widest text-ink-light">
+    <p role="status" aria-live="polite" className="p-8 text-xs text-ink-light">
       Loading...
     </p>
   );
@@ -30,6 +33,7 @@ export default function AppRoutes() {
     <Suspense fallback={<PageLoading />}>
     <Routes>
       <Route path="/" element={<Homepage />} />
+      <Route path="/about" element={<About />} />
       <Route path="/recruiter/auth" element={<RecruiterLoginPage />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/candidate/auth" element={<CandidateLoginPage />} />
