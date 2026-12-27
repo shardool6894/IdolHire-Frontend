@@ -68,13 +68,8 @@ export function About() {
           judge what comes back. idolHire is built to find exactly those people: students get to prove more than a resume can say, and recruiters get to see
           thinking in action. Bold idea, built for how people really work. We are a little proud of it.
         </p>
-<<<<<<< HEAD
-        <Link to="/" className="button-brutal inline-block border border-line bg-ink px-6 py-3 font-semibold text-cream-light">
-          Look beneath the surface
-=======
         <Link to="/" className="button-brutal inline-block border border-line bg-red px-6 py-3 font-semibold text-cream-light">
           Take a little break
->>>>>>> 7d8a6c945bb47b5ac5963983db7bc062490ae70d
         </Link>
       </section>
 
