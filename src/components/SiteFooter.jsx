@@ -10,7 +10,7 @@ const COLUMNS = [
 export default function SiteFooter() {
   return (
     <footer className="border-t border-line bg-cream-light">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 sm:grid-cols-2 lg:px-10 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <Logo className="text-2xl" />
           <p className="max-w-xs leading-relaxed text-ink-light">Hiring for what people know, understand and can prompt.</p>
@@ -21,15 +21,14 @@ export default function SiteFooter() {
             <ul className="mt-3 space-y-2 text-ink-light">
               {links.map(([name, to]) => (
                 <li key={name}>
-                  <Link to={to} className="hover:text-red hover:underline">{name}</Link>
+                  <Link to={to} className="hover:text-ink hover:underline">{name}</Link>
                 </li>
               ))}
             </ul>
           </nav>
         ))}
       </div>
-      {/* Extra room at the bottom so the dark mode button never covers the last line. */}
-      <p className="border-t border-ink/15 px-5 pb-20 pt-5 text-center text-sm text-ink-light sm:pb-5">© {new Date().getFullYear()} idolHire</p>
+      <p className="border-t border-line px-6 py-5 text-center text-sm text-muted">© {new Date().getFullYear()} idolHire</p>
     </footer>
   );
 }

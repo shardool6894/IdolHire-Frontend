@@ -9,7 +9,7 @@ const ROLE = "recruiter";
 const EMAIL_RE = /^[^\s@]+@([a-z0-9-]+\.)+[a-z]{2,}$/i;
 
 const inputClass =
-  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-ink/20";
 
 export default function RecruiterLoginPage() {
   const navigate = useNavigate();
@@ -203,7 +203,7 @@ export default function RecruiterLoginPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="button-brutal inline-flex w-full items-center justify-center gap-2 border border-line bg-red px-5 py-2.5 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                    className="button-brutal inline-flex w-full items-center justify-center gap-2 border border-line bg-ink px-5 py-2.5 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {loading ? "Working..." : mode === "login" ? "Log in" : mode === "forgot" ? "Send reset link" : "Sign up"}
                   </button>
@@ -212,7 +212,7 @@ export default function RecruiterLoginPage() {
                   <button
                     type="button"
                     onClick={() => { setError(null); setNotice(null); setMode("forgot"); }}
-                    className="block text-sm text-ink-light transition-colors hover:text-red"
+                    className="block text-sm text-ink-light transition-colors hover:text-ink"
                   >
                     Forgot password?
                   </button>
@@ -220,7 +220,7 @@ export default function RecruiterLoginPage() {
                 <button
                   type="button"
                   onClick={toggleMode}
-                  className="text-sm text-ink-light transition-colors hover:text-red"
+                  className="text-sm text-ink-light transition-colors hover:text-ink"
                 >
                   {mode === "login" ? "Need an account? Sign up" : mode === "forgot" ? "Back to log in" : "Already have an account? Log in"}
                 </button>

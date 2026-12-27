@@ -117,7 +117,7 @@ export default function CandidateSearch({ onSelect }) {
         autoComplete="off"
         spellCheck={false}
         placeholder="Search candidates by name"
-        className="w-full border border-line bg-cream-light px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/60 focus:border-blue focus:ring-2 focus:ring-blue/30"
+        className="w-full border border-line bg-cream-light px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/60 focus:border-blue focus:ring-2 focus:ring-ink/20"
         value={query}
         onFocus={handleFocus}
         onChange={(e) => {
@@ -155,7 +155,7 @@ export default function CandidateSearch({ onSelect }) {
                   {row.sub && <span className="block truncate text-xs text-ink-light">{row.sub}</span>}
                 </span>
                 {row.unread > 0 && (
-                  <span className="shrink-0 border border-line bg-red px-2 py-0.5 text-xs font-bold text-cream">
+                  <span className="shrink-0 border border-line bg-ink px-2 py-0.5 text-xs font-bold text-cream">
                     {row.unread} new
                   </span>
                 )}

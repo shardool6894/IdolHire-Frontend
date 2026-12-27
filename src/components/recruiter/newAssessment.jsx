@@ -4,7 +4,7 @@ import { api } from "../../api.js";
 import Logo from "../Logo.jsx";
 
 const inputClass =
-  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-ink/20";
 const interviewInputClass = inputClass + " interview-input";
 
 // Suggested length per interview type. SDE and Non-SDE are now 10 questions (5 without AI, then 5 with AI).
@@ -307,7 +307,7 @@ export default function NewAssessment() {
 
               <div className="flex gap-2">
                 <button
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 button-brutal border border-line bg-red text-cream hover:bg-ink "
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 button-brutal border border-line bg-ink text-cream hover:bg-ink-light "
                   type="submit"
                   disabled={loading || loadingSequences || !sequenceId || !aptSetId}
                 >
@@ -396,7 +396,7 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
                     <button
                       type="button"
                       onClick={() => (customs[i] ? clear(i) : set(i, {}))}
-                      className="shrink-0 text-[11px] font-bold text-ink hover:text-red hover:underline"
+                      className="shrink-0 text-[11px] font-bold text-ink hover:text-ink hover:underline"
                     >
                       {customs[i] ? "Use seeded" : "Replace"}
                     </button>

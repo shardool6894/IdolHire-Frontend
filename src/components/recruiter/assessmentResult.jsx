@@ -100,7 +100,7 @@ export default function AssessmentResult() {
             <button
               type="button"
               onClick={onBack}
-              className="text-xs text-ink-light transition-colors hover:text-red"
+              className="text-xs text-ink-light transition-colors hover:text-ink"
             >
               &larr; Assessments
             </button>
@@ -122,7 +122,7 @@ export default function AssessmentResult() {
                   type="button"
                   onClick={() => downloadCsv(kind)}
                   disabled={!!downloading || loading || total === 0}
-                  className={`button-brutal border border-line px-5 py-2.5 text-xs font-bold hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 ${i === 0 ? "bg-red text-cream" : "bg-cream-light text-ink"}`}
+                  className={`button-brutal border border-line px-5 py-2.5 text-xs font-bold hover:bg-ink-light hover:text-cream disabled:cursor-not-allowed disabled:opacity-40 ${i === 0 ? "bg-ink text-cream" : "bg-cream-light text-ink"}`}
                 >
                   {downloading === kind ? "Preparing..." : label}
                 </button>
@@ -220,7 +220,7 @@ function ResultRow({ assessmentId, row }) {
           type="button"
           onClick={toggle}
           aria-expanded={open}
-          className="text-left text-xs text-ink hover:text-red hover:underline"
+          className="text-left text-xs text-ink hover:text-ink hover:underline"
         >
           {open ? "Hide" : "View"}
         </button>
@@ -437,7 +437,7 @@ function ResultRow({ assessmentId, row }) {
 
               {r.helper.length > 0 && (
                 <details className="text-sm">
-                  <summary className="cursor-pointer text-xs text-ink-light hover:text-red">
+                  <summary className="cursor-pointer text-xs text-ink-light hover:text-ink">
                     Helper chat ({r.helper.filter((m) => m.role === "candidate").length} questions)
                   </summary>
                   <ul className="mt-2 space-y-2">

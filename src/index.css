@@ -1,44 +1,64 @@
 @import "tailwindcss";
 
-/* "Drafting table" theme: cool paper, petrol ink, thin lines and solids that sit on a visible edge, matching
-   the isometric line drawing on the homepage. The colour names are older than the palette:
-   cream = paper, red = the vermilion action/error colour. */
+/* Neutral zinc surfaces, one accent colour per meaning. Dark is the default (set by public/theme.js).
+   The colour names are older than the palette and keep their jobs in the rest of the app:
+     cream = page, cream-light = card, cream-dark = inset/code surface, ink = text and primary buttons,
+     red = errors and destructive actions, blue = success/open/"passed" (now emerald), yellow = warnings (now amber). */
 @theme {
-  --color-cream: #e8edef;
-  --color-cream-light: #fafcfc;
-  --color-cream-dark: #d9e1e4;
-  --color-ink: #10272f;
-  --color-ink-light: #465d66;
-  --color-line: #6d858f;
-  --color-lo-line: #a9bcc3;
-  --color-red: #b93d17;
-  --color-red-dark: #8c2a0c;
-  --color-blue: #14647d;
-  --color-blue-dark: #0e4a5d;
-  --color-yellow: #e2a62b;
-  --color-yellow-dark: #9a6b08;
+  --color-cream: #fafafa;
+  --color-cream-light: #ffffff;
+  --color-cream-dark: #f4f4f5;
+  --color-raised: #ffffff;
+  --color-ink: #09090b;
+  --color-ink-light: #52525b;
+  --color-muted: #71717a;
+  --color-line: #e4e4e7;
+  --color-line-strong: #d4d4d8;
+  --color-red: #dc2626;
+  --color-red-dark: #b91c1c;
+  --color-blue: #047857;
+  --color-blue-dark: #065f46;
+  --color-yellow: #d97706;
+  --color-yellow-dark: #92400e;
+  --color-ok: var(--color-blue);
+  --color-warn: var(--color-yellow);
 
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Dark mode: the same names with night values, set by public/theme.js and the button. */
+/* Code colours: muted on purpose, so the snippet reads as text first. */
+:root {
+  --code-fg: #3f3f46;
+  --code-kw: #3b5f8c;
+  --code-ty: #8a6516;
+  --code-str: #2f7a55;
+  --code-com: #71717a;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-cream: #0c171c;
-  --color-cream-light: #13232a;
-  --color-cream-dark: #1d323b;
-  --color-ink: #e6eef0;
-  --color-ink-light: #9fb4bc;
-  --color-line: #587580;
-  --color-lo-line: #3b545d;
-  --color-red: #f07a52;
-  --color-red-dark: #ffab8f;
-  --color-blue: #63bdd8;
-  --color-blue-dark: #9bd6e8;
-  --color-yellow: #f0bc4a;
-  --color-yellow-dark: #f5cd76;
+  --color-cream: #09090b;
+  --color-cream-light: #111114;
+  --color-cream-dark: #0d0d10;
+  --color-raised: #1d1d21;
+  --color-ink: #fafafa;
+  --color-ink-light: #a1a1aa;
+  --color-muted: #71717a;
+  --color-line: #222226;
+  --color-line-strong: #323238;
+  --color-red: #f87171;
+  --color-red-dark: #fca5a5;
+  --color-blue: #10b981;
+  --color-blue-dark: #6ee7b7;
+  --color-yellow: #f59e0b;
+  --color-yellow-dark: #fbbf24;
+  --code-fg: #d4d4d8;
+  --code-kw: #8fa9cf;
+  --code-ty: #c9a768;
+  --code-str: #86b89a;
+  --code-com: #71717a;
 }
 /* Behind dialogs the page dims in both themes. */
 :root[data-theme="dark"] .fixed.inset-0 {
@@ -60,84 +80,63 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Rounded corners everywhere a box is fully outlined; any rounded-* utility still wins. */
+/* Small radii: 6px on controls and outlined boxes, 8px on cards. Any rounded-* utility still wins. */
 @layer base {
   button,
   input,
   textarea,
   select,
   .border {
-    border-radius: 10px;
+    border-radius: 6px;
   }
   article.border,
   .shadow-hard,
   .shadow-hard-lg {
-    border-radius: 18px;
+    border-radius: 8px;
   }
 }
 
 .font-display {
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 ::selection {
-  background: rgba(20, 100, 125, 0.25);
+  background: color-mix(in srgb, var(--color-ink) 22%, transparent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-blue);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-ink-light);
+  outline-offset: 2px;
 }
 
-/* A panel sits on a second sheet, like a solid seen from above and to the side. */
+/* Cards: a hairline border does the work. Light mode adds the faintest shadow. */
 .shadow-hard,
 .shadow-hard-lg {
-  box-shadow:
-    5px 5px 0 -1px var(--color-cream-dark),
-    5px 5px 0 0 var(--color-line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+:root[data-theme="dark"] .shadow-hard,
+:root[data-theme="dark"] .shadow-hard-lg {
+  box-shadow: none;
 }
 
-/* Buttons stand on their edge and sink into it when pressed. */
+/* Buttons keep their old class name. They are flat now: the border brightens on hover. */
 .button-brutal {
-  box-shadow: 0 3px 0 0 var(--color-line);
   transition:
-    transform 140ms ease-out,
-    box-shadow 140ms ease-out,
-    background-color 140ms ease-out,
-    color 140ms ease-out;
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    opacity 150ms ease-out;
 }
 .button-brutal:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 0 var(--color-line);
-}
-.button-brutal:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 0 var(--color-line);
-}
-
-/* Isometric paper: two sets of 30-degree lines. Landing page only. */
-.bg-grid {
-  background-image:
-    repeating-linear-gradient(30deg, color-mix(in srgb, var(--color-ink) 6%, transparent) 0 1px, transparent 1px 34px),
-    repeating-linear-gradient(-30deg, color-mix(in srgb, var(--color-ink) 6%, transparent) 0 1px, transparent 1px 34px);
-}
-
-/* Colours of the homepage drawing. */
-.field-stage[data-hairline] {
-  --hl-plate: var(--color-cream-light);
-  --hl-lo: var(--color-lo-line);
-  --hl-mid: #6d858f;
-  --hl-edge: var(--color-ink);
-  --hl-hi: var(--color-red);
-  --hairline-stroke: 1.4;
+  border-color: var(--color-line-strong);
 }
 
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -145,63 +144,57 @@ body {
   }
 }
 .reveal {
-  animation: reveal-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: reveal-up 200ms ease-out both;
 }
 
-/* Interaction feedback. Opacity and translate only, and nothing keeps a transform after it lands, so
-   fixed-position dialogs inside these boxes are unaffected. */
-.shadow-hard,
-.shadow-hard-lg {
-  background-image: radial-gradient(360px circle at var(--mx, -999px) var(--my, -999px), rgba(20, 100, 125, 0.09), transparent 70%);
+/* Sandbox tab switch: opacity and a 4px shift. */
+.tab-in {
+  animation: reveal-up 160ms ease-out both;
 }
+
+/* Interaction feedback. */
 article.shadow-hard-lg {
-  transition: translate 180ms ease-out, border-color 180ms ease-out;
+  transition: border-color 150ms ease-out;
 }
 article.shadow-hard-lg:hover {
-  translate: 0 -4px;
-  border-color: var(--color-ink);
+  border-color: var(--color-line-strong);
 }
 tbody tr {
-  transition: background-color 140ms ease-out;
+  transition: background-color 150ms ease-out;
 }
 tbody tr:hover {
-  background-color: rgba(20, 100, 125, 0.08);
+  background-color: color-mix(in srgb, var(--color-ink) 4%, transparent);
 }
 input,
 textarea,
 select {
-  transition: box-shadow 160ms ease-out, border-color 160ms ease-out;
+  transition: box-shadow 150ms ease-out, border-color 150ms ease-out;
 }
 input:not([type="checkbox"], [type="radio"], [type="range"]):focus,
 textarea:focus,
 select:focus {
-  box-shadow: 0 3px 0 0 var(--color-blue);
+  border-color: var(--color-ink-light);
+  box-shadow: 0 0 0 1px var(--color-ink-light);
 }
 
 @keyframes appear {
   from {
     opacity: 0;
-    translate: 0 8px;
+    translate: 0 4px;
   }
 }
 .swap {
-  animation: appear 260ms ease-out backwards;
+  animation: appear 160ms ease-out backwards;
 }
 /* Cards only slide: their text is readable even if the animation is slow to run. */
 @keyframes settle {
   from {
-    translate: 0 8px;
+    translate: 0 4px;
   }
 }
 article.shadow-hard-lg,
 .shadow-hard {
-  animation: settle 260ms ease-out backwards;
-}
-article.shadow-hard-lg:nth-child(2) {
-  animation-delay: 60ms;
-}
-article.shadow-hard-lg:nth-child(n + 3) {
-  animation-delay: 120ms;
+  animation: settle 160ms ease-out backwards;
 }
 
 /* Sections rise in as they scroll into view, where the browser supports it. */
@@ -211,6 +204,27 @@ article.shadow-hard-lg:nth-child(n + 3) {
     animation-timeline: view();
     animation-range: entry 0% entry 30%;
   }
+}
+
+/* Syntax colours for the landing sandbox. */
+.tok-fg { color: var(--code-fg); }
+.tok-kw { color: var(--code-kw); }
+.tok-ty { color: var(--code-ty); }
+.tok-str { color: var(--code-str); }
+.tok-com { color: var(--code-com); }
+
+/* The code editor's built-in dark theme is blue-grey; in dark mode it takes the page's surfaces instead. */
+:root[data-theme="dark"] .cm-editor,
+:root[data-theme="dark"] .cm-gutters {
+  background-color: var(--color-cream-light) !important;
+}
+:root[data-theme="dark"] .cm-gutters {
+  border-right: 1px solid var(--color-line);
+  color: var(--color-ink-light) !important;
+}
+:root[data-theme="dark"] .cm-activeLine,
+:root[data-theme="dark"] .cm-activeLineGutter {
+  background-color: var(--color-cream-dark) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

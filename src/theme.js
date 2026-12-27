@@ -8,10 +8,11 @@ function subscribe(onChange) {
   return () => watch.disconnect();
 }
 
-export const useTheme = () => useSyncExternalStore(subscribe, () => root().dataset.theme || "light");
+export const useTheme = () => useSyncExternalStore(subscribe, () => root().dataset.theme || "dark");
 
 export function setTheme(theme) {
   root().dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#09090B" : "#FAFAFA");
   try {
     localStorage.setItem("theme", theme);
   } catch {

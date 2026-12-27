@@ -47,7 +47,7 @@ export default function CandidateInbox() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl text-ink">Messages</h1>
         {unread > 0 && !open && (
-          <span className="border border-line bg-red px-2.5 py-0.5 text-xs font-bold text-cream">{unread} new</span>
+          <span className="border border-line bg-ink px-2.5 py-0.5 text-xs font-bold text-cream">{unread} new</span>
         )}
         {open && (
           <button
@@ -95,7 +95,7 @@ export default function CandidateInbox() {
                   </span>
                 </span>
                 {c.unread > 0 && (
-                  <span className="shrink-0 border border-line bg-red px-2 py-0.5 text-xs font-bold text-cream">
+                  <span className="shrink-0 border border-line bg-ink px-2 py-0.5 text-xs font-bold text-cream">
                     {c.unread} new
                   </span>
                 )}

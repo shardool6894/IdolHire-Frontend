@@ -100,7 +100,7 @@ export default function AssessmentDashboard() {
             <button
               type="button"
               onClick={() => navigate("/recruiter/assessments")}
-              className="text-xs text-ink-light hover:text-red"
+              className="text-xs text-ink-light hover:text-ink"
             >
               &larr; Assessments
             </button>
@@ -225,11 +225,11 @@ export default function AssessmentDashboard() {
         <div className="mt-4 flex items-center justify-between font-mono text-xs text-ink-light">
           <span>{list.total} candidate{list.total === 1 ? "" : "s"}</span>
           <span className="flex items-center gap-3">
-            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="hover:text-red disabled:opacity-40">
+            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="hover:text-ink disabled:opacity-40">
               &larr; Prev
             </button>
             Page {list.page} of {list.pages}
-            <button type="button" disabled={page >= list.pages} onClick={() => setPage((p) => p + 1)} className="hover:text-red disabled:opacity-40">
+            <button type="button" disabled={page >= list.pages} onClick={() => setPage((p) => p + 1)} className="hover:text-ink disabled:opacity-40">
               Next &rarr;
             </button>
           </span>

@@ -159,7 +159,7 @@ export default function AptitudeTest({ session, onFinished }) {
               type="button"
               onClick={endTest}
               disabled={busy}
-              className="button-brutal border border-red bg-cream-light px-6 py-3 text-sm font-bold text-red hover:bg-red hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+              className="button-brutal border border-red bg-cream-light px-6 py-3 text-sm font-bold text-red hover:bg-ink-light hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
             >
               End test
             </button>
@@ -178,7 +178,7 @@ export default function AptitudeTest({ session, onFinished }) {
             type="button"
             onClick={finish}
             disabled={busy}
-            className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Submitting..." : "Get final results"}
           </button>
@@ -210,7 +210,7 @@ export default function AptitudeTest({ session, onFinished }) {
                     checked={picked}
                     onChange={() => setSelected(i)}
                     disabled={busy}
-                    className="h-4 w-4 shrink-0 accent-red"
+                    className="h-4 w-4 shrink-0 accent-ink"
                   />
                   <span className="font-mono text-sm font-bold text-ink-light">{letter(i)}</span>
                   <span className="whitespace-pre-wrap">{option}</span>
@@ -225,7 +225,7 @@ export default function AptitudeTest({ session, onFinished }) {
             type="button"
             onClick={submitAnswer}
             disabled={busy || selected === null}
-            className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
           </button>

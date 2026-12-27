@@ -3,7 +3,7 @@ import { api } from "../../api.js";
 
 /* ---------- styles (reuse the app's existing neo-brutal tokens) ---------- */
 const fieldClass =
-  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-ink/20";
 const labelClass = "text-xs font-semibold text-ink-light";
 const smallButton =
   "border border-line bg-cream-light px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-40";
@@ -286,7 +286,7 @@ export default function ProfileSection() {
       <header className="flex items-center gap-4">
         <div
           aria-hidden="true"
-          className="flex h-16 w-16 shrink-0 items-center justify-center border border-line bg-blue font-display text-xl text-cream"
+          className="flex h-16 w-16 shrink-0 items-center justify-center border border-line bg-ink font-display text-xl text-cream"
         >
           {initials(profile.fullName)}
         </div>
@@ -380,7 +380,7 @@ export default function ProfileSection() {
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
-            className={`flex w-full flex-col items-center justify-center gap-1 border border-dashed border-line px-4 py-8 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/50 disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`flex w-full flex-col items-center justify-center gap-1 border border-dashed border-line px-4 py-8 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 disabled:cursor-not-allowed disabled:opacity-60 ${
               dragging ? "bg-blue/10" : "bg-cream hover:bg-cream-light"
             }`}
           >
@@ -455,7 +455,7 @@ export default function ProfileSection() {
                 <button
                   type="button"
                   aria-label={`Remove ${skill}`}
-                  className="text-ink-light hover:text-red"
+                  className="text-ink-light hover:text-ink"
                   onClick={() => update({ skills: profile.skills.filter((s) => s !== skill) })}
                 >
                   &times;
@@ -626,7 +626,7 @@ export default function ProfileSection() {
         <button
           type="submit"
           disabled={saving || uploading}
-          className="button-brutal inline-flex w-full items-center justify-center border border-line bg-red px-5 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="button-brutal inline-flex w-full items-center justify-center border border-line bg-ink px-5 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
         >
           {saving ? "Saving..." : "Save profile"}
         </button>

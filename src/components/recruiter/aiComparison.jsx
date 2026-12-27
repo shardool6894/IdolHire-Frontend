@@ -75,7 +75,7 @@ export default function AiComparison() {
 
         <div className="flex flex-wrap items-end justify-between gap-4 py-8">
           <div className="space-y-2">
-            <button type="button" onClick={() => navigate(`/recruiter/assessments/${id}`)} className="text-xs text-ink-light hover:text-red">
+            <button type="button" onClick={() => navigate(`/recruiter/assessments/${id}`)} className="text-xs text-ink-light hover:text-ink">
               &larr; Results
             </button>
             <h1 className="font-display text-3xl text-ink sm:text-4xl">AI vs No-AI</h1>

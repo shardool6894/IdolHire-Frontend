@@ -3,8 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import Faq from "./Faq.jsx";
 import SiteFooter from "./SiteFooter.jsx";
 import SiteHeader from "./SiteHeader.jsx";
-import FieldFigure from "./FieldFigure.jsx";
-import Lens from "./Lens.jsx";
+import AssessmentSandbox from "./landing/AssessmentSandbox.jsx";
+// import Lens from "./Lens.jsx"; // used by the "Look beneath the surface" section, commented out below
 
 const SKILLS = [
   ["Knowledge", "What you know", "Aptitude, written and coding questions, answered alone against the clock."],
@@ -12,8 +12,7 @@ const SKILLS = [
   ["Prompting", "How you ask", "Where the AI Helper is open, use it. Recruiters read what you asked and see how you steered it."],
 ];
 
-const primary = "button-brutal inline-block border border-line bg-red px-6 py-3 font-semibold text-cream-light";
-const secondary = "button-brutal inline-block border border-line bg-cream-light px-6 py-3 font-semibold text-ink";
+const CAPABILITIES = ["SDE & Non-SDE tracks", "Tab-session enforcement", "Rubric-based AI grading"];
 
 // Three doors: the one under the pointer (or tapped, or focused) swings wide and the others fold to their name.
 function Doors() {
@@ -55,29 +54,47 @@ export default function Homepage() {
   }, [hash, key]);
 
   return (
-    <div className="bg-grid min-h-screen">
-      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-        <SiteHeader />
+    <div className="min-h-screen">
+      <SiteHeader />
 
-        <main className="pb-20">
-          <section className="grid items-center gap-8 py-8 lg:grid-cols-[1fr_1.1fr] lg:py-14">
-            <div className="reveal space-y-7">
-              <h1 className="font-display text-4xl leading-[1.05] sm:text-6xl">An AI model is only as smart as its user.</h1>
-              <p className="max-w-md text-lg leading-relaxed text-ink-light">
-                idolHire hires people for what they know, what they understand and how well they prompt.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Link to="/recruiter/auth" className={primary}>Run an assessment</Link>
-                <Link to="/candidate/auth" className={secondary}>Take an assessment</Link>
-              </div>
+      <main>
+        <section className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-12 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[45fr_55fr] lg:gap-14 lg:px-10 lg:py-16">
+          <div className="min-w-0">
+            <h1 className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem]">
+              An AI model is only as smart as its user.
+            </h1>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-ink-light">
+              idolHire hires people for what they know, what they understand and how well they prompt.
+            </p>
+            <div className="mt-8 flex flex-col items-start gap-4">
+              <Link
+                to="/recruiter/auth"
+                className="button-brutal inline-block rounded-md border border-ink bg-ink px-5 py-2.5 text-sm font-medium text-cream hover:bg-ink-light"
+              >
+                Create an assessment
+              </Link>
+              <Link to="/candidate/auth" className="text-sm text-ink-light transition-colors hover:text-ink">
+                Have an invite code? Enter candidate portal →
+              </Link>
             </div>
-            <FieldFigure />
-          </section>
+            <ul className="mt-12 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-5 font-mono text-xs text-muted">
+              {CAPABILITIES.map((item) => (
+                <li key={item} className="after:ml-3 after:content-['·'] last:after:content-none">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <AssessmentSandbox />
+        </section>
 
+        <div className="mx-auto w-full max-w-7xl px-6 pb-20 lg:px-10">
+          {/* "Look beneath the surface" section, commented out for now:
           <section className="reveal-on-scroll py-12">
             <h2 className="mb-6 font-display text-3xl">Look beneath the surface</h2>
             <Lens />
           </section>
+          */}
 
           <section className="reveal-on-scroll py-12">
             <h2 className="mb-6 font-display text-3xl">Three things worth hiring for</h2>
@@ -85,8 +102,8 @@ export default function Homepage() {
           </section>
 
           <Faq />
-        </main>
-      </div>
+        </div>
+      </main>
       <SiteFooter />
     </div>
   );

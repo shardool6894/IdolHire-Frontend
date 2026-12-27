@@ -186,7 +186,7 @@ export default function CandidateProfileModal({ candidateId, onClose }) {
           <div className="flex min-w-0 items-center gap-4">
             <div
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center border border-line bg-blue font-display text-xl text-cream"
+              className="flex h-16 w-16 shrink-0 items-center justify-center border border-line bg-ink font-display text-xl text-cream"
             >
               {initials(name)}
             </div>

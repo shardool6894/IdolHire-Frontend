@@ -13,10 +13,10 @@ function Page({ title, intro, children }) {
   }, [title]);
 
   return (
-    <div className="bg-grid min-h-screen">
-      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-        <SiteHeader />
-        <main className="pb-24 pt-8">
+    <div className="min-h-screen">
+      <SiteHeader />
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
+        <main className="pb-24 pt-12">
           <h1 className="reveal font-display text-4xl sm:text-5xl">{title}</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-light">{intro}</p>
           {children}
@@ -68,7 +68,7 @@ export function About() {
           judge what comes back. idolHire is built to find exactly those people: students get to prove more than a resume can say, and recruiters get to see
           thinking in action. Bold idea, built for how people really work. We are a little proud of it.
         </p>
-        <Link to="/" className="button-brutal inline-block border border-line bg-red px-6 py-3 font-semibold text-cream-light">
+        <Link to="/" className="button-brutal inline-block border border-line bg-ink px-6 py-3 font-semibold text-cream-light">
           Look beneath the surface
         </Link>
       </section>

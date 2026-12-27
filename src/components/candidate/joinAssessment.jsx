@@ -5,7 +5,7 @@ import ProfileSection from "./ProfileSection.jsx";
 import CandidateInbox from "./CandidateInbox.jsx";
 
 const inputClass =
-  "w-full border border-line bg-cream-light px-3 py-2 font-mono text-sm uppercase text-ink outline-none transition-colors placeholder:normal-case placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 font-mono text-sm uppercase text-ink outline-none transition-colors placeholder:normal-case placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-ink/20";
 
 export default function JoinAssessment() {
   const navigate = useNavigate();
@@ -58,7 +58,7 @@ export default function JoinAssessment() {
           <button
             type="submit"
             disabled={loading}
-            className="button-brutal inline-flex w-full items-center justify-center border border-line bg-red px-5 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="button-brutal inline-flex w-full items-center justify-center border border-line bg-ink px-5 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
           >
             {loading ? "Joining..." : "Join and begin"}
           </button>

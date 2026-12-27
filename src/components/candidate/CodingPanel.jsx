@@ -128,7 +128,7 @@ export default function CodingPanel({ attemptId, stage, coding, busy, error, isL
           <button
             type="button"
             onClick={resetStarter}
-            className="text-xs text-ink-light underline hover:text-red"
+            className="text-xs text-ink-light underline hover:text-ink"
           >
             Reset code
           </button>
@@ -266,7 +266,7 @@ Finished in ${formatElapsed(customOut.elapsedMs)}${Number.isFinite(customOut.tim
         type="button"
         onClick={() => onSubmit(language, code)}
         disabled={busy || !code.trim() || tooLong}
-        className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+        className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy ? "Submitting..." : isLast ? "Submit final answer" : "Submit answer"}
       </button>

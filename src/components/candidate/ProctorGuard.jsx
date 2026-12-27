@@ -210,7 +210,7 @@ export default function ProctorGuard({ attemptId, onSessionLost }) {
           type="button"
           autoFocus
           onClick={() => setWarning(null)}
-          className="button-brutal mt-5 border border-line bg-red px-4 py-2 text-xs font-bold text-cream"
+          className="button-brutal mt-5 border border-line bg-ink px-4 py-2 text-xs font-bold text-cream"
         >
           I understand
         </button>

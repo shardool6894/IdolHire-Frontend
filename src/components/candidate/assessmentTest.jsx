@@ -66,7 +66,7 @@ export default function AssessmentTest() {
     return (
       <div className="mt-8 space-y-4">
         <p className="text-sm font-semibold text-red">{loadError}</p>
-        <Link to="/candidate/join" className="text-xs text-ink-light hover:text-red">
+        <Link to="/candidate/join" className="text-xs text-ink-light hover:text-ink">
           &larr; Back
         </Link>
       </div>
@@ -80,7 +80,7 @@ export default function AssessmentTest() {
         <p className="text-sm font-semibold text-red">
           This session is no longer active (you were signed out or the account was used elsewhere). Your answers so far are saved.
         </p>
-        <Link to="/candidate/auth" className="text-xs text-ink-light hover:text-red">
+        <Link to="/candidate/auth" className="text-xs text-ink-light hover:text-ink">
           Sign in again &rarr;
         </Link>
       </div>
@@ -116,7 +116,7 @@ function EndWarning({ expiresAt, serverNow }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed left-1/2 top-4 z-40 -translate-x-1/2 border border-line bg-red px-4 py-2 text-center text-xs font-bold text-cream shadow-hard-lg"
+      className="fixed left-1/2 top-4 z-40 -translate-x-1/2 border border-line bg-ink px-4 py-2 text-center text-xs font-bold text-cream shadow-hard-lg"
     >
       Less than 1 minute left. Your answers will be submitted automatically.
     </div>
@@ -416,7 +416,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
               type="button"
               onClick={endTest}
               disabled={busy}
-              className="button-brutal border border-red bg-cream-light px-6 py-3 text-sm font-bold text-red hover:bg-red hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+              className="button-brutal border border-red bg-cream-light px-6 py-3 text-sm font-bold text-red hover:bg-ink-light hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
             >
               End test
             </button>
@@ -436,7 +436,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
             type="button"
             onClick={finish}
             disabled={busy}
-            className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+            className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Grading..." : "Get final results"}
           </button>
@@ -526,7 +526,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
               <>
                 <form onSubmit={askHelper} className="flex gap-3">
                   <input
-                    className="min-w-0 flex-1 border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30"
+                    className="min-w-0 flex-1 border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-ink/20"
                     placeholder="Ask a question..."
                     maxLength={MAX_QUESTION_CHARS}
                     value={question}
@@ -548,7 +548,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                   type="button"
                   onClick={lockHelper}
                   disabled={busy || asking}
-                  className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   I&rsquo;m ready to answer
                 </button>
@@ -565,7 +565,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 <legend className="sr-only">Choose one answer</legend>
                 {questions[current].options.map((option, i) => (
                   <label key={i} className={`flex cursor-pointer items-center gap-4 border px-4 py-3 text-base transition-colors ${selected === i ? "border-red bg-red/5 text-ink" : "border-ink/30 hover:border-line"}`}>
-                    <input type="radio" name={`question-${current}`} checked={selected === i} onChange={() => setSelected(i)} disabled={busy} className="h-4 w-4 shrink-0 accent-red" />
+                    <input type="radio" name={`question-${current}`} checked={selected === i} onChange={() => setSelected(i)} disabled={busy} className="h-4 w-4 shrink-0 accent-ink" />
                     <span className="font-mono text-sm font-bold text-ink-light">{String.fromCharCode(65 + i)}</span>
                     <span className="whitespace-pre-wrap">{option}</span>
                   </label>
@@ -573,7 +573,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
               </fieldset>
               <p className="text-sm text-ink-light">Submitting is final.</p>
               {error && <p className="text-sm font-semibold text-red">{error}</p>}
-              <button type="button" onClick={submitAnswer} disabled={busy || selected === null} className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40">
+              <button type="button" onClick={submitAnswer} disabled={busy || selected === null} className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40">
                 {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
               </button>
             </div>
@@ -645,7 +645,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 type="button"
                 onClick={submitAnswer}
                 disabled={busy || !draft.trim() || draft.length > MAX_CODE_CHARS}
-                className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
               </button>
@@ -663,7 +663,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 rows={8}
                 maxLength={MAX_ANSWER_CHARS}
                 autoFocus
-                className="w-full border border-line bg-cream-light px-3 py-2 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30"
+                className="w-full border border-line bg-cream-light px-3 py-2 text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-ink/20"
                 placeholder="Write your answer here. It can't be changed once submitted."
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
@@ -677,7 +677,7 @@ Finished in ${secs} s${Number.isFinite(res.timeMs) ? ` (program time ${res.timeM
                 type="button"
                 onClick={submitAnswer}
                 disabled={busy || !draft.trim()}
-                className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy ? "Submitting..." : current === total - 1 ? "Submit final answer" : "Submit answer"}
               </button>

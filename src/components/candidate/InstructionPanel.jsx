@@ -59,7 +59,7 @@ export default function InstructionPanel({ info, onStart, starting, error }) {
         type="button"
         onClick={onStart}
         disabled={starting}
-        className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+        className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
       >
         {starting ? "Starting..." : "Start test"}
       </button>

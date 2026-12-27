@@ -83,7 +83,7 @@ export default function AssessmentsUI() {
           </div>
           <Link
             to="/recruiter/assessments/new"
-            className="button-brutal inline-block border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink"
+            className="button-brutal inline-block border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light"
           >
             New Assessment
           </Link>
@@ -162,7 +162,7 @@ export default function AssessmentsUI() {
                 <button
                   type="button"
                   onClick={() => navigate(`/recruiter/assessments/${assessment.id}/monitor`)}
-                  className="button-brutal border border-line bg-red px-6 py-3 text-sm font-bold text-cream hover:bg-ink"
+                  className="button-brutal border border-line bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-ink-light"
                 >
                   Live Dashboard
                 </button>

@@ -8,7 +8,7 @@ import { api } from "../api.js";
 const POLL_MS = 15000;
 
 const fieldClass =
-  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-blue/30";
+  "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-ink/20";
 
 const isHttpUrl = (v) => /^https?:\/\//i.test(v);
 
@@ -125,7 +125,7 @@ export default function MessageThread({ path, viewer, canAttachCode = false, emp
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
                 className={`max-w-[85%] border border-line px-3 py-2 text-sm ${
-                  mine ? "bg-blue text-cream" : "bg-cream-light text-ink"
+                  mine ? "bg-ink text-cream" : "bg-cream-light text-ink"
                 }`}
               >
                 {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
@@ -173,7 +173,7 @@ export default function MessageThread({ path, viewer, canAttachCode = false, emp
         <button
           type="submit"
           disabled={!canSend}
-          className="button-brutal inline-flex w-full items-center justify-center border border-line bg-red px-5 py-3 text-sm font-bold text-cream hover:bg-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="button-brutal inline-flex w-full items-center justify-center border border-line bg-ink px-5 py-3 text-sm font-bold text-cream hover:bg-ink-light disabled:cursor-not-allowed disabled:opacity-40"
         >
           {sending ? "Sending..." : "Send"}
         </button>
