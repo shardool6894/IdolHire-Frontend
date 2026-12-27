@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // public/hairline is the drawing engine (an unmodified third-party copy) and its figure, loaded as plain scripts.
+  globalIgnores(['dist', 'public/hairline']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

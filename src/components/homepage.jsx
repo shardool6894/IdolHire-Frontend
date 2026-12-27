@@ -91,8 +91,8 @@ export default function Homepage() {
         <div className="mx-auto w-full max-w-7xl px-6 pb-20 lg:px-10">
           {/* "Look beneath the surface" section, commented out for now:
           <section className="reveal-on-scroll py-12">
-            <h2 className="mb-6 font-display text-3xl">Look beneath the surface</h2>
-            <Lens />
+            <h2 className="mb-6 font-display text-3xl">Take a little break</h2>
+            <BubbleWrap />
           </section>
           */}
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api.js";
 import Logo from "../Logo.jsx";
+import { PdfDrop, SubscriptArea } from "./questionFields.jsx";
 
 const inputClass =
   "w-full border border-line bg-cream-light px-3 py-2 text-sm text-ink outline-none transition-colors placeholder:text-ink-light/50 focus:border-blue focus:ring-2 focus:ring-ink/20";
@@ -10,6 +11,7 @@ const interviewInputClass = inputClass + " interview-input";
 // Suggested length per interview type. SDE and Non-SDE are now 10 questions (5 without AI, then 5 with AI).
 const DEFAULT_MINUTES = { SDE: 100, "Non-SDE": 85 }; // includes the aptitude section
 const MAX_QUESTIONS = 50;
+const CUSTOM = "custom"; // the "Custom PDF" choice: only the recruiter's own questions
 
 // Mirrors the server: the first ceil(n/2) slots have no AI help, the rest do. Seeded questions fill each
 // half in order; a slot with no seeded question left has `prompt: undefined` and must be written by the recruiter.
@@ -45,6 +47,34 @@ export default function NewAssessment() {
   // the AI writes each follow-up during the test, from what that candidate answered.
   const [followUpCounts, setFollowUpCounts] = useState({});
 
+  // A recruiter's own question sheet: its questions become the written questions, still editable below.
+  const [reading, setReading] = useState(false);
+  const [uploadNote, setUploadNote] = useState("");
+  const [fileName, setFileName] = useState("");
+  async function uploadPdf(file) {
+    if (!file) return;
+    setError("");
+    setUploadNote("");
+    if (file.size > 4 * 1024 * 1024) return setError("That file is larger than 4 MB");
+    setReading(true);
+    setFileName(file.name);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const data = await api("/assessments/extract-questions", { method: "POST", body: form });
+      const found = data.questions.slice(0, MAX_QUESTIONS);
+      setCustoms(Object.fromEntries(found.map((q, i) => [i, { prompt: q.prompt, guidance: q.guidance }])));
+      setFollowUpCounts({});
+      setQuestionCount(String(found.length));
+      setUploadNote(`${found.length} question${found.length === 1 ? "" : "s"} read. Check them below before creating.${data.truncated ? " The file was long, so some were left out." : ""}`);
+    } catch (err) {
+      setError(err.message);
+      setFileName("");
+    } finally {
+      setReading(false);
+    }
+  }
+
   // Switching the interview type must immediately drop the previous type's list and selection.
   // Otherwise the old sequenceId stays selected (and submittable) until the new list arrives,
   // which could pair e.g. an SDE interview with a Non-SDE sequence.
@@ -55,6 +85,8 @@ export default function NewAssessment() {
     setCustoms({});
     setFollowUpCounts({});
     setQuestionCount("10");
+    setUploadNote("");
+    setFileName("");
     setError("");
     setLoadingSequences(true);
     if (!durationEdited) setDuration(DEFAULT_MINUTES[next]);
@@ -87,7 +119,8 @@ export default function NewAssessment() {
     };
   }, [interviewType]);
 
-  const selected = sequences.find((s) => s.id === sequenceId);
+  const isCustom = sequenceId === CUSTOM;
+  const selected = isCustom ? { questions: [] } : sequences.find((s) => s.id === sequenceId);
   const maxCount = MAX_QUESTIONS; // can go beyond the seeded questions by writing your own
   const count = Number(questionCount);
   const countValid = Number.isInteger(count) && count >= 1 && count <= maxCount;
@@ -180,7 +213,7 @@ export default function NewAssessment() {
         </div>
 
         <div className="mt-8">
-          <div className={`mx-auto space-y-5 border border-line bg-cream-light p-6 shadow-hard max-w-2xl`}>
+          <div className={`mx-auto space-y-5 border border-line bg-cream-light p-6 shadow-hard max-w-3xl`}>
             <h2 className="font-display text-lg text-ink">New assessment</h2>
             <form className="space-y-4" onSubmit={createAssessment}>
               <label className="block space-y-1.5">
@@ -228,12 +261,15 @@ export default function NewAssessment() {
                     setSequenceId(e.target.value);
                     setCustoms({});
                     setFollowUpCounts({});
+                    setUploadNote("");
+                    setFileName("");
                     const next = sequences.find((x) => x.id === e.target.value);
+                    if (e.target.value === CUSTOM) setQuestionCount(""); // filled in by the PDF
                     if (next?.questions) {
                       setQuestionCount(String(Math.min(MAX_QUESTIONS, next.questions.length)));
                     }
                   }}
-                  disabled={loadingSequences || sequences.length === 0}
+                  disabled={loadingSequences}
                 >
                   {sequences.length === 0 && (
                     <option value="">{loadingSequences ? "Loading…" : "No 5 + 5 sequences available (run npm run seed)"}</option>
@@ -241,8 +277,11 @@ export default function NewAssessment() {
                   {sequences.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
+                  {!loadingSequences && <option value={CUSTOM}>Custom PDF (your own questions)</option>}
                 </select>
               </label>
+
+              {isCustom && <PdfDrop file={fileName} reading={reading} note={uploadNote} onFile={uploadPdf} />}
 
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-ink-light">
@@ -309,7 +348,7 @@ export default function NewAssessment() {
                 <button
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 button-brutal border border-line bg-ink text-cream hover:bg-ink-light "
                   type="submit"
-                  disabled={loading || loadingSequences || !sequenceId || !aptSetId}
+                  disabled={loading || reading || loadingSequences || !sequenceId || !aptSetId}
                 >
                   Create assessment
                 </button>
@@ -333,6 +372,7 @@ export default function NewAssessment() {
 
 // One slot per question. The first half have no AI help, the rest do. Each seeded slot can be swapped for the
 // recruiter's own question; a slot the sequence has no seeded question for must be written by the recruiter.
+// The numbered strip is a map of the test: pressing a number opens that question.
 function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, setFollowUpCounts }) {
   const slots = buildSlots(questions, count);
   const noAi = Math.ceil(count / 2);
@@ -344,97 +384,101 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
   const setFollowUps = (i, n) => setFollowUpCounts((c) => ({ ...c, [i]: n }));
   const setAllFollowUps = (n) => setFollowUpCounts(Object.fromEntries(Array.from({ length: count }, (_, i) => [i, n])));
 
+  const [open, setOpen] = useState(null);
+  function jump(i) {
+    setOpen(i);
+    document.getElementById(`q-${i}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 border border-dashed border-blue/50 bg-blue/5 px-3 py-2">
-        <span className="text-xs text-ink-light">
-          <b className="text-blue">AI follow-ups:</b> choose how many (1-4) for each question below. You don't write them: the AI asks each one after the candidate answers, based on that answer.
-        </span>
-        <label className="flex items-center gap-2 text-xs text-ink-light">
-          Set all to
-          <select className={inputClass + " !w-auto !py-1 !text-xs"} value="" onChange={(e) => e.target.value !== "" && setAllFollowUps(Number(e.target.value))}>
-            <option value="">…</option>
-            {[0, 1, 2, 3, 4].map((n) => (
-              <option key={n} value={n}>{n === 0 ? "None" : n}</option>
-            ))}
-          </select>
-        </label>
+    <div className="space-y-4">
+      <div className="map space-y-3 border border-line p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="font-display text-base text-ink">{count} questions</span>
+          <span className="text-xs text-ink-light">
+            {count - own} seeded &middot; {own} your own
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {slots.map((q, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => jump(i)}
+              aria-label={`Open question ${i + 1}`}
+              aria-current={open === i}
+              className={`map-chip ${q.aiAllowed ? "map-ai" : "map-noai"}`}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-light">
+          <span>AI follow-ups are written live from each candidate&apos;s answer.</span>
+          <span className="flex items-center gap-2">
+            Set all to
+            <Stepper label="Set all follow-ups" onChange={setAllFollowUps} />
+          </span>
+        </div>
       </div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold text-ink-light">Questions ({count})</span>
-        <span className="font-mono text-xs text-ink-light">
-          {count - own} seeded &middot; {own} your own
-        </span>
-      </div>
-      <ol className="space-y-2">
+
+      <ol className="space-y-2.5">
         {slots.map((q, i) => {
           const required = !q.prompt; // nothing seeded for this slot
           const custom = customs[i] ?? (required ? { prompt: "", guidance: "" } : null);
           const written = Boolean(custom) || q.written !== false; // only written questions get follow-ups
+          const expanded = open === i || Boolean(custom && !custom.prompt);
+          const text = custom ? custom.prompt || "No question written yet." : q.prompt;
           return (
-            <li key={i} className="space-y-2">
+            <li key={i} id={`q-${i}`} className="space-y-2.5">
               {(i === 0 || i === noAi) && (
-                <p
-                  className={`border-b pt-2 pb-1 text-xs font-bold ${
-                    q.aiAllowed ? "border-blue text-blue" : "border-red text-red"
-                  }`}
-                >
-                  {q.aiAllowed
-                    ? `Part 2 \u00b7 With AI help (Q${noAi + 1}\u2013Q${count})`
-                    : `Part 1 \u00b7 Without AI help (Q1\u2013Q${noAi})`}
+                <p className={`part ${q.aiAllowed ? "part-ai" : "part-noai"}`}>
+                  <span className="font-display text-sm">{q.aiAllowed ? "Part 2 \u00b7 With AI help" : "Part 1 \u00b7 Without AI help"}</span>
+                  <span className="text-xs">{q.aiAllowed ? `Q${noAi + 1}\u2013Q${count}` : `Q1\u2013Q${noAi}`}</span>
                 </p>
               )}
-              <div className={`space-y-2 border px-3 py-2 ${custom ? "border-blue bg-blue/5" : "border-ink/20"}`}>
-                <div className="flex items-start gap-3">
-                  <span className="font-mono text-xs font-bold text-ink-light">Q{i + 1}</span>
-                  <p className={`min-w-0 flex-1 text-xs ${custom ? "text-ink-light" : "text-ink"} ${custom && !required ? "line-through" : ""}`}>
-                    <span className="line-clamp-3 whitespace-pre-wrap">
-                      {required ? "No seeded question for this slot. Write your own." : q.prompt}
-                    </span>
-                  </p>
-                  {!required && (
-                    <button
-                      type="button"
-                      onClick={() => (customs[i] ? clear(i) : set(i, {}))}
-                      className="shrink-0 text-[11px] font-bold text-ink hover:text-ink hover:underline"
-                    >
-                      {customs[i] ? "Use seeded" : "Replace"}
-                    </button>
-                  )}
-                </div>
-                <label className="flex items-center gap-2 text-xs text-ink-light">
-                  AI follow-ups after Q{i + 1}
-                  {!written && <span className="font-mono text-[11px]">(coding and multiple-choice questions get none)</span>}
-                  <select
-                    className={inputClass + " !w-auto !py-1 !text-xs"}
-                    disabled={!written}
-                    value={written ? followUpCounts[i] ?? 0 : 0}
-                    onChange={(e) => setFollowUps(i, Number(e.target.value))}
-                    aria-label={`Follow-ups after question ${i + 1}`}
-                  >
-                    {[0, 1, 2, 3, 4].map((n) => (
-                      <option key={n} value={n}>{n === 0 ? "None" : n}</option>
-                    ))}
-                  </select>
-                </label>
-                {custom && (
-                  <div className="space-y-2">
-                    <textarea
-                      rows={3}
-                      maxLength={2000}
-                      value={custom.prompt}
-                      onChange={(e) => set(i, { prompt: e.target.value })}
-                      placeholder={`Your question for Q${i + 1} (${q.aiAllowed ? "AI help enabled" : "no AI help"})`}
-                      className={inputClass}
-                    />
-                    <textarea
-                      rows={2}
-                      maxLength={2000}
-                      value={custom.guidance}
-                      onChange={(e) => set(i, { guidance: e.target.value })}
-                      placeholder="Optional: what a strong answer covers (only you and the scorer see this)"
-                      className={inputClass}
-                    />
+              <div className={`qcard border ${expanded ? "border-blue" : "border-ink/15"}`}>
+                <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : i)} className="flex w-full items-start gap-3 px-3 py-3 text-left">
+                  <span className={`map-chip shrink-0 ${q.aiAllowed ? "map-ai" : "map-noai"}`}>{i + 1}</span>
+                  <span className={`min-w-0 flex-1 whitespace-pre-wrap text-sm ${expanded && !custom ? "" : "line-clamp-2"}`}>{text}</span>
+                  {custom && <span className="pill shrink-0">Yours</span>}
+                </button>
+                {expanded && (
+                  <div className="swap space-y-3 border-t border-ink/10 px-3 py-3">
+                    {custom && (
+                      <div className="space-y-3">
+                        <SubscriptArea
+                          rows={3}
+                          maxLength={2000}
+                          value={custom.prompt}
+                          onChange={(v) => set(i, { prompt: v })}
+                          label={`Question ${i + 1}`}
+                          placeholder={`Your question for Q${i + 1} (${q.aiAllowed ? "AI help enabled" : "no AI help"})`}
+                          className={inputClass}
+                        />
+                        <SubscriptArea
+                          rows={3}
+                          maxLength={2000}
+                          value={custom.guidance ?? ""}
+                          onChange={(v) => set(i, { guidance: v })}
+                          label={`Guidance for question ${i + 1}`}
+                          placeholder="Optional: what a strong answer covers (only you and the scorer see this)"
+                          className={inputClass}
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-light">
+                      <span className="flex flex-wrap items-center gap-2">
+                        AI follow-ups
+                        <Stepper label={`Follow-ups after question ${i + 1}`} value={written ? followUpCounts[i] ?? 0 : 0} disabled={!written} onChange={(n) => setFollowUps(i, n)} />
+                        {!written && <span>(coding and multiple-choice questions get none)</span>}
+                      </span>
+                      {!required && (
+                        <button type="button" onClick={() => (customs[i] ? clear(i) : set(i, {}))} className="key !px-3">
+                          {customs[i] ? "Use seeded" : "Replace"}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -443,5 +487,18 @@ function QuestionSlots({ questions, count, customs, setCustoms, followUpCounts, 
         })}
       </ol>
     </div>
+  );
+}
+
+// 0 to 4 as a row of buttons.
+function Stepper({ label, value, disabled, onChange }) {
+  return (
+    <span role="group" aria-label={label} className="stepper">
+      {[0, 1, 2, 3, 4].map((n) => (
+        <button key={n} type="button" disabled={disabled} aria-pressed={value === n} onClick={() => onChange(n)}>
+          {n}
+        </button>
+      ))}
+    </span>
   );
 }
