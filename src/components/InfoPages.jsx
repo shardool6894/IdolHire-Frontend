@@ -69,7 +69,7 @@ export function About() {
           thinking in action. Bold idea, built for how people really work. We are a little proud of it.
         </p>
         <Link to="/" className="button-brutal inline-block border border-line bg-red px-6 py-3 font-semibold text-cream-light">
-          Look beneath the surface
+          Take a little break
         </Link>
       </section>
 

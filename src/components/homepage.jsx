@@ -4,7 +4,7 @@ import Faq from "./Faq.jsx";
 import SiteFooter from "./SiteFooter.jsx";
 import SiteHeader from "./SiteHeader.jsx";
 import FieldFigure from "./FieldFigure.jsx";
-import Lens from "./Lens.jsx";
+import BubbleWrap from "./BubbleWrap.jsx";
 
 const SKILLS = [
   ["Knowledge", "What you know", "Aptitude, written and coding questions, answered alone against the clock."],
@@ -75,8 +75,8 @@ export default function Homepage() {
           </section>
 
           <section className="reveal-on-scroll py-12">
-            <h2 className="mb-6 font-display text-3xl">Look beneath the surface</h2>
-            <Lens />
+            <h2 className="mb-6 font-display text-3xl">Take a little break</h2>
+            <BubbleWrap />
           </section>
 
           <section className="reveal-on-scroll py-12">

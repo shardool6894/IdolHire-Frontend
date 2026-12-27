@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { api, downloadFile } from "../../api.js";
 import Logo from "../Logo.jsx";
+import Slides from "./Slides.jsx";
+import Panel from "./Panel.jsx";
 
-// Candidate, answered, no-AI score, with-AI score, total, status, response link.
-const ROW_GRID = "grid grid-cols-[1fr_auto_auto_auto_auto_auto_5rem]";
 const fmtScore = (part) => (!part || part.score == null ? "\u2014" : `${part.score}/${part.maxScore}`);
 
 // Part labels follow the assessment's own split (it is no longer always 5 + 5).
@@ -21,6 +21,41 @@ const partLabels = (breakdown) => {
 
 const PAGE_SIZE = 50; // the server sends one page at a time
 const STATUS_LABELS = { complete: "Complete", in_progress: "In progress", expired: "Time expired" };
+const percent = (score, max) => (score == null || !max ? null : Math.round((score / max) * 100));
+
+// Headline numbers for the candidates on screen.
+function Summary({ rows, total, paged }) {
+  const scored = rows.map((r) => percent(r.score, r.maxScore)).filter((n) => n != null);
+  const tiles = [
+    ["Candidates", total],
+    [paged ? "Completed on this page" : "Completed", rows.filter((r) => r.status === "complete").length],
+    [paged ? "Average on this page" : "Average score", scored.length ? `${Math.round(scored.reduce((a, b) => a + b, 0) / scored.length)}%` : "\u2014"],
+    [paged ? "Flagged on this page" : "Flagged", rows.filter((r) => r.flagCount > 0).length],
+  ];
+  return (
+    <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {tiles.map(([label, value], i) => (
+        <div key={label} className={`tile tile-${i} border border-line px-4 py-3`}>
+          <dt className="text-xs text-ink-light">{label}</dt>
+          <dd className="font-display text-3xl text-ink">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Meter({ label, part, tone }) {
+  return (
+    <span className="block min-w-0">
+      <span className="flex justify-between gap-2 text-xs text-ink-light">
+        {label} <b className="text-ink">{fmtScore(part)}</b>
+      </span>
+      <span className="meter">
+        <i className={tone} style={{ width: `${percent(part?.score, part?.maxScore) ?? 0}%` }} />
+      </span>
+    </span>
+  );
+}
 
 export default function AssessmentResult() {
   const { user, onLogout } = useOutletContext();
@@ -130,26 +165,19 @@ export default function AssessmentResult() {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-line bg-cream-light shadow-hard-lg">
-          <div className={`${ROW_GRID} gap-4 border-b border-line bg-cream-dark px-6 py-3 text-xs text-ink-light`}>
-            <span>Candidate</span>
-            <span>Answered</span>
-            <span>No AI</span>
-            <span>With AI</span>
-            <span>Total</span>
-            <span>Status</span>
-            <span>Response</span>
-          </div>
-          {loading && <p className="px-6 py-4 text-sm text-ink-light">Loading...</p>}
-          {error && <p className="px-6 py-4 text-sm font-semibold text-red">{error}</p>}
+        {!loading && !error && rows.length > 0 && <Summary rows={rows} total={total} paged={pages > 1} />}
+
+        <div className="space-y-3">
+          {loading && <p className="text-sm text-ink-light">Loading...</p>}
+          {error && <p className="text-sm font-semibold text-red">{error}</p>}
           {!loading && !error && rows.length === 0 && (
-            <p className="px-6 py-4 text-sm text-ink-light">No candidates have started this assessment yet.</p>
+            <p className="border border-dashed border-line px-6 py-8 text-center text-sm text-ink-light">No candidates have started this assessment yet.</p>
           )}
           {rows.map((row) => (
             <ResultRow key={row.id} assessmentId={id} row={row} />
           ))}
           {pages > 1 && (
-            <div className="flex items-center justify-between gap-4 border-t border-line bg-cream-dark px-6 py-3 text-xs text-ink-light">
+            <div className="flex items-center justify-between gap-4 py-2 text-xs text-ink-light">
               <span>
                 {(page - 1) * PAGE_SIZE + 1}&ndash;{Math.min(page * PAGE_SIZE, total)} of {total}
               </span>
@@ -186,6 +214,7 @@ export default function AssessmentResult() {
 function ResultRow({ assessmentId, row }) {
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState(null);
+  const [slide, setSlide] = useState(0);
   const [error, setError] = useState("");
 
   function toggle() {
@@ -201,36 +230,40 @@ function ResultRow({ assessmentId, row }) {
   }
 
   return (
-    <div className="border-b border-ink/15 last:border-b-0">
-      <div className={`${ROW_GRID} items-center gap-4 px-6 py-4`}>
-        <span className="truncate text-sm">{row.email}</span>
-        <span className="font-mono text-sm">{row.answered}/{row.total}</span>
-        <span className="font-mono text-sm text-red">{fmtScore(row.breakdown?.noAi)}</span>
-        <span className="font-mono text-sm text-blue">{fmtScore(row.breakdown?.ai)}</span>
-        <span className="font-mono text-sm">{row.score == null ? "\u2014" : `${row.score}/${row.maxScore}`}</span>
-        <span className="text-sm font-bold text-blue">
-          {STATUS_LABELS[row.status] ?? row.status}
-          {row.flagCount > 0 && (
-            <span className="ml-2 border border-red px-1.5 py-0.5 font-mono text-xs text-red" title="Proctoring flags">
-              {row.flagCount} flag{row.flagCount > 1 ? "s" : ""}
-            </span>
-          )}
+    <div className="space-y-3">
+      <div className={`qcard border ${open ? "border-blue" : "border-ink/15"}`}>
+      <button type="button" onClick={toggle} aria-expanded={open} className="grid w-full gap-4 px-4 py-4 text-left sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,14rem)_auto] sm:items-center sm:px-5">
+        <span className="ring" style={{ "--fill": `${percent(row.score, row.maxScore) ?? 0}%` }}>
+          <span>{percent(row.score, row.maxScore) == null ? "\u2014" : `${percent(row.score, row.maxScore)}%`}</span>
         </span>
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={open}
-          className="text-left text-xs text-ink hover:text-red hover:underline"
-        >
-          {open ? "Hide" : "View"}
-        </button>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-semibold text-ink">{row.email}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-light">
+            <span className="pill">{STATUS_LABELS[row.status] ?? row.status}</span>
+            <span>{row.answered}/{row.total} answered</span>
+            <span>Total {row.score == null ? "\u2014" : `${row.score}/${row.maxScore}`}</span>
+            {row.flagCount > 0 && (
+              <span className="pill pill-red" title="Proctoring flags">
+                {row.flagCount} flag{row.flagCount > 1 ? "s" : ""}
+              </span>
+            )}
+          </span>
+        </span>
+        <span className="space-y-2">
+          <Meter label="No AI" part={row.breakdown?.noAi} tone="bar-noai" />
+          <Meter label="With AI" part={row.breakdown?.ai} tone="bar-ai" />
+        </span>
+        <span className="key !px-3 !py-1.5 text-center">{open ? "Hide" : "View"}</span>
+      </button>
       </div>
 
       {open && (
-        <div className="space-y-6 border-t border-ink/15 bg-cream px-6 py-5">
+        <div className="swap space-y-5">
           {error && <p className="text-sm font-semibold text-red">{error}</p>}
           {!error && !detail && <p className="text-sm text-ink-light">Loading...</p>}
-          {detail?.attempt.breakdown && (
+          {detail && (
+          <Panel title="Overview" note="Scores, sign-ins and flags">
+          {detail.attempt.breakdown && (
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 ...(detail.attempt.breakdown.aptitude?.total ? [[partLabels(detail.attempt.breakdown).aptitude, detail.attempt.breakdown.aptitude, "border-line text-ink"]] : []),
@@ -242,7 +275,7 @@ function ResultRow({ assessmentId, row }) {
                   <p className="mt-1 font-mono text-2xl font-bold text-ink">{fmtScore(part)}</p>
                   <p className="font-mono text-xs text-ink-light">
                     {part.answered}/{part.total} answered
-                    {part.aiQuestionsUsed > 0 || label.includes("With") ? ` \u00b7 Helper used on ${part.aiQuestionsUsed}` : ""}
+                    {part.aiQuestionsUsed > 0 || label.startsWith("With AI") ? ` \u00b7 Helper used on ${part.aiQuestionsUsed}` : ""}
                   </p>
                 </div>
               ))}
@@ -289,23 +322,20 @@ function ResultRow({ assessmentId, row }) {
               </ul>
             </div>
           )}
-          {detail?.attempt.overallFeedback && (
-            <div className="space-y-2 border border-ink/20 bg-cream-light px-4 py-3 text-sm">
-              <p className="text-xs text-ink-light">Overall feedback</p>
-              <p className="whitespace-pre-wrap">{detail.attempt.overallFeedback}</p>
-              {detail.attempt.aiSteeringScore != null && (
-                <p className="whitespace-pre-wrap text-ink-light">
-                  <span className="text-xs ">
-                    Helper use {detail.attempt.aiSteeringScore}/5:
-                  </span>{" "}
-                  {detail.attempt.aiSteeringRationale}
-                </p>
-              )}
-            </div>
+          {detail.attempt.aiSteeringScore != null && (
+            <p className="whitespace-pre-wrap border border-ink/20 bg-cream-light px-4 py-3 text-sm text-ink-light">
+              <span className="text-xs">Helper use {detail.attempt.aiSteeringScore}/5:</span> {detail.attempt.aiSteeringRationale}
+            </p>
           )}
-          {detail?.responses.map((r, i) => (
-            <div key={i} className="space-y-3">
-              {r.section && r.section !== detail.responses[i - 1]?.section && (
+          </Panel>
+          )}
+          {detail?.responses.length > 0 && (
+          <section aria-label="Questions" className="floating space-y-3 border border-ink/15 p-4">
+          <h3 className="font-display text-base text-ink">Questions</h3>
+          <Slides at={slide} onChange={setSlide} tones={detail.responses.map((r) => (r.section === "aptitude" ? "map-plain" : r.aiAllowed ? "map-ai" : "map-noai"))}>
+          {detail.responses.map((r, i) => (
+            <div key={i} className="answer space-y-3 border border-ink/15 p-4">
+              {r.section && (
                 <h3
                   className={`border-b pb-1 text-xs font-bold ${
                     r.section === "aptitude" ? "border-line text-ink" : r.aiAllowed ? "border-blue text-blue" : "border-red text-red"
@@ -319,7 +349,7 @@ function ResultRow({ assessmentId, row }) {
                 </h3>
               )}
               <p className="whitespace-pre-wrap text-sm font-semibold">
-                <span className="mr-2 font-mono text-xs text-ink-light">
+                <span className="mb-1 block text-xs font-normal text-ink-light">
                   Stage {i + 1}
                   {r.axis ? ` \u00b7 ${r.axis}` : ""}
                   {r.custom ? " \u00b7 Custom question" : ""}
@@ -396,7 +426,10 @@ function ResultRow({ assessmentId, row }) {
               )}
 
               {r.answer === null ? (
-                <p className="font-mono text-xs text-ink-light">{r.skipped ? "Skipped by candidate" : "Not answered"}</p>
+                <div className="empty">
+                  <b className="font-display text-base text-ink">{r.skipped ? "Skipped by candidate" : "Not answered"}</b>
+                  <span>{detail.attempt.submittedAt ? `0 of ${r.maxScore ?? 5} points` : "The test is still running"}</span>
+                </div>
               ) : (
                 <p className="whitespace-pre-wrap border border-blue/50 bg-blue/5 px-3 py-2 text-sm">{r.answer}</p>
               )}
@@ -459,6 +492,9 @@ function ResultRow({ assessmentId, row }) {
               )}
             </div>
           ))}
+          </Slides>
+          </section>
+          )}
         </div>
       )}
     </div>

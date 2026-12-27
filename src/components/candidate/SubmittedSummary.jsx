@@ -2,6 +2,7 @@
 // per-question scores.
 import { useEffect, useState } from "react";
 import { api } from "../../api.js";
+import TopicChart from "../TopicChart.jsx";
 
 const POLL_MS = 4000;
 const POLL_GIVE_UP_MS = 5 * 60 * 1000;
@@ -61,6 +62,12 @@ export default function SubmittedSummary({ results: submitted, attemptId, showAi
           {results?.overallFeedback || (waiting ? "Your feedback is being prepared. It will appear here in a moment." : "Feedback isn’t available yet.")}
         </p>
       </Section>
+
+      {results?.topics?.length > 0 && (
+        <Section title="How you did by topic">
+          <TopicChart topics={results.topics} />
+        </Section>
+      )}
 
       {results?.improvementAreas?.length > 0 && (
         <Section title="What you can improve">
