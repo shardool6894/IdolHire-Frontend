@@ -9,6 +9,16 @@ const inputClass =
 const interviewInputClass = inputClass + " interview-input";
 
 // Suggested length per interview type. SDE and Non-SDE are now 10 questions (5 without AI, then 5 with AI).
+// Phone photos are often over 4 MB: resize to 2000 px before sending.
+async function shrink(file) {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+  const canvas = Object.assign(document.createElement("canvas"), { width: img.width * scale, height: img.height * scale });
+  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+  return new File([blob], "scan.jpg", { type: "image/jpeg" });
+}
+
 const DEFAULT_MINUTES = { SDE: 100, "Non-SDE": 85 }; // includes the aptitude section
 const MAX_QUESTIONS = 50;
 const CUSTOM = "custom"; // the "Custom PDF" choice: only the recruiter's own questions
@@ -51,10 +61,13 @@ export default function NewAssessment() {
   const [reading, setReading] = useState(false);
   const [uploadNote, setUploadNote] = useState("");
   const [fileName, setFileName] = useState("");
+  const [scanned, setScanned] = useState([]); // MCQs read from a scan; they join the aptitude section
+  const editScanned = (i, patch) => setScanned((list) => list.map((q, j) => (j === i ? { ...q, ...patch } : q)));
   async function uploadPdf(file) {
     if (!file) return;
     setError("");
     setUploadNote("");
+    if (file.type.startsWith("image/")) file = await shrink(file); // faster upload and OCR
     if (file.size > 4 * 1024 * 1024) return setError("That file is larger than 4 MB");
     setReading(true);
     setFileName(file.name);
@@ -62,11 +75,19 @@ export default function NewAssessment() {
       const form = new FormData();
       form.append("file", file);
       const data = await api("/assessments/extract-questions", { method: "POST", body: form });
-      const found = data.questions.slice(0, MAX_QUESTIONS);
-      setCustoms(Object.fromEntries(found.map((q, i) => [i, { prompt: q.prompt, guidance: q.guidance }])));
-      setFollowUpCounts({});
-      setQuestionCount(String(found.length));
-      setUploadNote(`${found.length} question${found.length === 1 ? "" : "s"} read. Check them below before creating.${data.truncated ? " The file was long, so some were left out." : ""}`);
+      const mcqs = data.questions.filter((q) => q.options?.length);
+      const written = data.questions.filter((q) => !q.options?.length);
+      setScanned((list) => [...list, ...mcqs]);
+      if (written.length) {
+        const before = sequenceId === CUSTOM ? Object.values(customs) : [];
+        const all = [...before, ...written.map((q) => ({ prompt: q.prompt, guidance: q.guidance }))].slice(0, MAX_QUESTIONS);
+        setSequenceId(CUSTOM);
+        setCustoms(Object.fromEntries(all.map((q, k) => [k, q])));
+        setFollowUpCounts({});
+        setQuestionCount(String(all.length));
+      }
+      const cut = data.truncated || written.length > MAX_QUESTIONS;
+      setUploadNote(`${mcqs.length} MCQ and ${written.length} descriptive read. Check them below.${cut ? " Some were left out." : ""}`);
     } catch (err) {
       setError(err.message);
       setFileName("");
@@ -150,7 +171,7 @@ export default function NewAssessment() {
       })
       .catch((err) => setError(err.message));
   }, []);
-  const aptCountValid = Number.isInteger(Number(aptCount)) && Number(aptCount) >= 1 && Number(aptCount) <= 30;
+  const aptCountValid = Number.isInteger(Number(aptCount)) && Number(aptCount) >= 0 && Number(aptCount) + scanned.length >= 1;
 
   async function createAssessment(e) {
     e.preventDefault();
@@ -167,7 +188,11 @@ export default function NewAssessment() {
     }
     if (!aptSetId || !aptCountValid) {
       setLoading(false);
-      return setError("Pick an aptitude question set and a number of aptitude questions (1 to 30).");
+      return setError("Pick an aptitude question set and at least one aptitude question.");
+    }
+    if (scanned.some((q) => q.correctIndex === null)) {
+      setLoading(false);
+      return setError("Choose the correct answer for every scanned MCQ.");
     }
     try {
       await api("/assessments", {
@@ -179,6 +204,7 @@ export default function NewAssessment() {
           questionCount: count,
           aptitudeSequenceId: aptSetId,
           aptitudeCount: Number(aptCount),
+          customAptitude: scanned.map(({ prompt, options, correctIndex }) => ({ prompt, options, correctIndex })),
           startsAt: startsAt ? new Date(startsAt).toISOString() : undefined,
           endsAt: endsAt ? new Date(endsAt).toISOString() : undefined,
           customQuestions: customQuestions.length ? customQuestions : undefined,
@@ -248,7 +274,7 @@ export default function NewAssessment() {
                 </label>
                 <label className="block space-y-1.5">
                   <span className="text-xs font-semibold text-ink-light">Aptitude questions</span>
-                  <input className={inputClass} type="number" min="1" max="30" required value={aptCount} onChange={(e) => setAptCount(e.target.value)} placeholder="e.g. 10" />
+                  <input className={inputClass} type="number" min="0" required value={aptCount} onChange={(e) => setAptCount(e.target.value)} placeholder="e.g. 10" />
                 </label>
               </div>
               <label className="block space-y-1.5">
@@ -281,7 +307,19 @@ export default function NewAssessment() {
                 </select>
               </label>
 
-              {isCustom && <PdfDrop file={fileName} reading={reading} note={uploadNote} onFile={uploadPdf} />}
+              <PdfDrop file={fileName} reading={reading} note={uploadNote} onFile={uploadPdf} />
+              {scanned.map((q, i) => (
+                <div key={i} className="space-y-1 border border-line p-3 text-sm">
+                  <textarea className={inputClass} value={q.prompt} onChange={(e) => editScanned(i, { prompt: e.target.value })} />
+                  {q.options.map((o, k) => (
+                    <label key={k} className="flex items-center gap-2">
+                      <input type="radio" name={`scan-${i}`} checked={q.correctIndex === k} onChange={() => editScanned(i, { correctIndex: k })} />
+                      <input className={inputClass} value={o} onChange={(e) => editScanned(i, { options: q.options.map((x, n) => (n === k ? e.target.value : x)) })} />
+                    </label>
+                  ))}
+                  <button type="button" className="text-xs text-red" onClick={() => setScanned((list) => list.filter((_, j) => j !== i))}>Remove</button>
+                </div>
+              ))}
 
               <label className="block space-y-1.5">
                 <span className="text-xs font-semibold text-ink-light">

@@ -63,7 +63,7 @@ export function PdfDrop({ file, reading, note, onFile }) {
       >
         <input
           type="file"
-          accept="application/pdf,.pdf"
+          accept="application/pdf,image/jpeg,image/png"
           className="sr-only"
           disabled={reading}
           onChange={(e) => {
