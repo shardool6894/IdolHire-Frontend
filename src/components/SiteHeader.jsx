@@ -17,8 +17,8 @@ export default function SiteHeader() {
           <NavLink to="/about" className={quiet}>About</NavLink>
           <Link to="/#faq" className="hidden text-sm text-ink-light transition-colors hover:text-ink sm:block">FAQ</Link>
           <span className="hidden h-4 w-px bg-line sm:block" aria-hidden="true" />
-          <Link to="/recruiter/auth" className={secondary}>Recruiter log in</Link>
-          <Link to="/candidate/auth" className="text-sm text-ink-light transition-colors hover:text-ink">Candidate log in</Link>
+          <Link to="/candidate/auth" className={secondary}>Candidate log in</Link>
+          <Link to="/recruiter/auth" className="text-sm text-ink-light transition-colors hover:text-ink">Recruiter log in</Link>
         </nav>
         <div className="order-2 sm:order-3">
           <ThemeButton />

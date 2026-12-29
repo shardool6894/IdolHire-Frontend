@@ -19,6 +19,7 @@ const AssessmentTest = lazy(() => import("../components/candidate/assessmentTest
 
 const infoPage = (name) => lazy(() => import("../components/InfoPages.jsx").then((m) => ({ default: m[name] })));
 const About = infoPage("About");
+const Admin = lazy(() => import("../components/admin/AdminPage.jsx"));
 
 function PageLoading() {
   return (
@@ -34,6 +35,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<Homepage />} />
       <Route path="/about" element={<About />} />
+      <Route path="/admin" element={<Admin />} />
       <Route path="/recruiter/auth" element={<RecruiterLoginPage />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/candidate/auth" element={<CandidateLoginPage />} />

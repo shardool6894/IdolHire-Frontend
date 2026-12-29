@@ -68,13 +68,13 @@ export default function Homepage() {
             </p>
             <div className="mt-8 flex flex-col items-start gap-4">
               <Link
-                to="/recruiter/auth"
+                to="/candidate/auth"
                 className="button-brutal inline-block rounded-md border border-ink bg-ink px-5 py-2.5 text-sm font-medium text-cream hover:bg-ink-light"
               >
-                Create an assessment
+                Enter candidate portal
               </Link>
-              <Link to="/candidate/auth" className="text-sm text-ink-light transition-colors hover:text-ink">
-                Have an invite code? Enter candidate portal →
+              <Link to="/recruiter/auth" className="text-sm text-ink-light transition-colors hover:text-ink">
+                Hiring? Create an assessment →
               </Link>
             </div>
             <ul className="mt-12 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-5 font-mono text-xs text-muted">

@@ -33,5 +33,21 @@ export default function RecruiterLayout() {
   if (serverError) return <p className="p-8 text-sm font-semibold text-red">{serverError}</p>;
   if (!user) return <Navigate to="/recruiter/auth" replace />;
 
+  if (["pending", "rejected"].includes(user.recruiterStatus)) {
+    return (
+      <div className="mx-auto max-w-sm space-y-4 p-8 text-sm text-ink">
+        <p>
+          {user.recruiterStatus === "pending"
+            ? "Your account is waiting for admin approval."
+            : "Your recruiter access has not been approved."}
+        </p>
+        <div className="flex gap-4">
+          <button type="button" className="underline" onClick={() => window.location.reload()}>Check again</button>
+          <button type="button" className="underline" onClick={onLogout}>Log out</button>
+        </div>
+      </div>
+    );
+  }
+
   return <Outlet context={{ user, onLogout }} />;
 }
